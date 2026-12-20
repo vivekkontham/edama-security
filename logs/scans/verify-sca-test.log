@@ -1,0 +1,2 @@
+2026-12-18T07:32:06.057021+00:00 [INFO] [verify-sca-test][SCA] (start) Starting Trivy FS SCA & Secrets scan (--offline-scan enabled with persistent DB cache)
+2026-12-18T07:33:29.392356+00:00 [INFO] [verify-sca-test][SCA] (complete) Trivy FS SCA finished with exit_code=0 in 83.34s

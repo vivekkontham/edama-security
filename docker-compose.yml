@@ -1,0 +1,64 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: devsecops-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: .
+    container_name: devsecops-api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8080:8000"
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - WORKSPACE_ROOT=/tmp/devsecops_workspaces
+      - REPORTS_DIR=/app/reports
+      - DATA_DIR=/app/data
+      - LOGS_DIR=/app/logs
+      - DATABASE_PATH=/app/data/sentinelmesh.db
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/devsecops_workspaces:/tmp/devsecops_workspaces
+      - ./reports:/app/reports
+      - ./data:/app/data
+      - ./logs:/app/logs
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: .
+    container_name: devsecops-worker
+    # Concurrency controls how many scanner containers run in parallel
+    command: celery -A app.celery_app worker --loglevel=info --concurrency=8
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - WORKSPACE_ROOT=/tmp/devsecops_workspaces
+      - REPORTS_DIR=/app/reports
+      - DATA_DIR=/app/data
+      - LOGS_DIR=/app/logs
+      - DATABASE_PATH=/app/data/sentinelmesh.db
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/devsecops_workspaces:/tmp/devsecops_workspaces
+      - ./reports:/app/reports
+      - ./data:/app/data
+      - ./logs:/app/logs
+    depends_on:
+      redis:
+        condition: service_healthy

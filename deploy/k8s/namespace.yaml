@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sentinelmesh
+  labels:
+    app.kubernetes.io/name: sentinelmesh
+    app.kubernetes.io/part-of: sentinelmesh-devsecops

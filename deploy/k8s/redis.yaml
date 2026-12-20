@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinelmesh-redis
+  namespace: sentinelmesh
+  labels:
+    app: sentinelmesh-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sentinelmesh-redis
+  template:
+    metadata:
+      labels:
+        app: sentinelmesh-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports:
+            - containerPort: 6379
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinelmesh-redis
+  namespace: sentinelmesh
+spec:
+  selector:
+    app: sentinelmesh-redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379

@@ -1,0 +1,8 @@
+# Authentication secrets
+data/.auth_secret.key
+
+# Environment secrets
+.env
+.env.*
+*.pem
+*.key

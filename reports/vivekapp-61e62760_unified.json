@@ -1,0 +1,1597 @@
+{
+  "report_version": "2.0",
+  "scan_id": "vivekapp-61e62760",
+  "app_tag": "vivekapp",
+  "started_at": "2026-12-17T11:42:04.143486+00:00",
+  "timestamp": "2026-12-17T11:46:07.231263+00:00",
+  "duration_seconds": 243.09,
+  "targets": {
+    "git": {
+      "url": "https://github.com/vivekkontham/Securitywrapper.git",
+      "branch": "main",
+      "auth_configured": true,
+      "commit_sha": "413985f9915ef1a87b639d2246a7a819824f39b1",
+      "commit_short": "413985f",
+      "commit_message": "Add files via upload",
+      "commit_date": "2026-11-25T13:52:58+05:30"
+    },
+    "docker": {
+      "image": "ubuntu:tenacious-20261214.1",
+      "registry_url": null,
+      "auth_configured": false
+    },
+    "web_url": "https://www.webpagetest.org/"
+  },
+  "scanners_executed": [
+    "SAST",
+    "SCA",
+    "IAC",
+    "CONTAINER",
+    "DAST"
+  ],
+  "scanner_statuses": [
+    {
+      "domain": "SAST",
+      "tool": "semgrep",
+      "output_file": "/tmp/devsecops_workspaces/vivekapp-61e62760/sast.json",
+      "exit_code": 0,
+      "duration_seconds": 192.51
+    },
+    {
+      "domain": "SCA",
+      "tool": "trivy-fs",
+      "output_file": "/tmp/devsecops_workspaces/vivekapp-61e62760/sca.json",
+      "exit_code": 0,
+      "duration_seconds": 196.81
+    },
+    {
+      "domain": "IAC",
+      "tool": "checkov",
+      "output_file": "/tmp/devsecops_workspaces/vivekapp-61e62760/iac.json",
+      "exit_code": 2,
+      "duration_seconds": 192.97
+    },
+    {
+      "domain": "CONTAINER",
+      "tool": "trivy-image",
+      "output_file": "/tmp/devsecops_workspaces/vivekapp-61e62760/container.json",
+      "exit_code": 0,
+      "duration_seconds": 206.93
+    },
+    {
+      "domain": "DAST",
+      "tool": "owasp-zap",
+      "output_file": "/tmp/devsecops_workspaces/vivekapp-61e62760/dast.json",
+      "exit_code": 0,
+      "duration_seconds": 237.45
+    }
+  ],
+  "scanner_details": [
+    {
+      "domain": "SAST",
+      "tool": "semgrep",
+      "exit_code": 0,
+      "duration_seconds": 192.51,
+      "status": "SUCCEEDED_WITH_FINDINGS",
+      "findings_count": 1,
+      "severity_breakdown": {
+        "total": 1,
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "info": 0
+      },
+      "tool_version": "1.189.0",
+      "scanned_targets": 9,
+      "skipped_targets": 0,
+      "errors": [],
+      "metadata": {}
+    },
+    {
+      "domain": "SCA",
+      "tool": "trivy-fs",
+      "exit_code": 0,
+      "duration_seconds": 196.81,
+      "status": "SUCCEEDED",
+      "findings_count": 0,
+      "severity_breakdown": {
+        "total": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      },
+      "tool_version": null,
+      "scanned_targets": 2,
+      "skipped_targets": 0,
+      "errors": [],
+      "metadata": {
+        "artifact_name": "/src",
+        "artifact_type": "repository",
+        "schema_version": 2
+      }
+    },
+    {
+      "domain": "IAC",
+      "tool": "checkov",
+      "exit_code": 2,
+      "duration_seconds": 192.97,
+      "status": "FAILED",
+      "findings_count": 0,
+      "severity_breakdown": {
+        "total": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      },
+      "tool_version": null,
+      "scanned_targets": 0,
+      "skipped_targets": 0,
+      "passed_checks": 0,
+      "skipped_checks": 0,
+      "parsing_errors": 0,
+      "errors": [
+        "usage: checkov [-h] [-v] [--support] [-d DIRECTORY] [--add-check]\n               [-f FILE [FILE ...]] [--skip-path SKIP_PATH]\n               [--external-checks-dir EXTERNAL_CHECKS_DIR]\n               [--external-checks-git EXTERNAL_CHECKS_GIT]\n               [--external-checks-public-key EXTERNAL_CHECKS_PUBLIC_KEY] [-l]\n               [-o {cli,csv,cyclonedx,cyclonedx_json,json,junitxml,github_failed_only,gitlab_sast,sarif,spdx}]\n               [--output-file-path OUTPUT_FILE_PATH] [--output-bc-ids]\n               [--include-all-checkov-policies] [--quiet] [--compact]\n               [--framework FRAMEWORK [FRAMEWORK ...]]\n               [--skip-framework SKIP_FRAMEWORK [SKIP_FRAMEWORK ...]]\n               [-c CHECK] [--skip-check SKIP_CHECK]\n               [--run-all-external-checks] [-s] [--soft-fail-on SOFT_FAIL_ON]\n               [--hard-fail-on HARD_FAIL_ON] [--bc-api-key BC_API_KEY]\n               [--prisma-api-url PRISMA_API_URL] [--skip-results-upload]\n               [--docker-image DOCKER_IMAGE]\n               [--dockerfile-path DOCKERFILE_PATH] [--repo-id REPO_ID]\n               [-b BRANCH] [--skip-download] [--use-enforcement-rules]\n               [--download-external-modules DOWNLOAD_EXTERNAL_MODULES]\n               [--var-file VAR_FILE]\n               [--external-modules-download-path EXTERNAL_MODULES_DOWNLOAD_PATH]\n               [--evaluate-variables EVALUATE_VARIABLES] [-ca CA_CERTIFICATE]\n               [--no-cert-verify]\n               [--repo-root-for-plan-enrichment REPO_ROOT_FOR_PLAN_ENRICHMENT]\n               [--config-file CONFIG_FILE] [--create-config CREATE_CONFIG]\n               [--show-config] [--create-baseline] [--baseline BASELINE]\n               [--output-baseline-as-skipped]\n               [--skip-cve-package SKIP_CVE_PACKAGE]\n               [--policy-metadata-filter POLICY_METADATA_FILTER]\n               [--policy-metadata-filter-exception POLICY_METADATA_FILTER_EXCEPTION]\n               [--secrets-scan-file-type SECRETS_SCAN_FILE_TYPE]\n               [--enable-secret-scan-all-files]\n               [--block-list-secret-scan BLOCK_LIST_SECRET_SCAN]\n               [--summary-position {bottom,top}]\n               [--skip-resources-without-violations] [--deep-analysis]\n               [--no-fail-on-crash] [--mask MASK] [--scan-secrets-history]\n               [--secrets-history-timeout SECRETS_HISTORY_TIMEOUT]\n               [--custom-tool-name CUSTOM_TOOL_NAME]\ncheckov: error: unrecognized arguments: --no-guide\n"
+      ],
+      "metadata": {
+        "check_types": []
+      }
+    },
+    {
+      "domain": "CONTAINER",
+      "tool": "trivy-image",
+      "exit_code": 0,
+      "duration_seconds": 206.93,
+      "status": "SUCCEEDED_WITH_FINDINGS",
+      "findings_count": 8,
+      "severity_breakdown": {
+        "total": 8,
+        "critical": 0,
+        "high": 8,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      },
+      "tool_version": null,
+      "scanned_targets": 2,
+      "skipped_targets": 0,
+      "errors": [],
+      "metadata": {
+        "artifact_name": "ubuntu:tenacious-20261214.1",
+        "artifact_type": "container_image",
+        "schema_version": 2,
+        "os": "ubuntu 27.04",
+        "image_id": "sha256:6cd75b2a5432a3c5a9ab695f39d201ab97e0f5689b59fc426593f9ecc84acdda",
+        "repo_tags": [
+          "ubuntu:tenacious-20261214.1"
+        ]
+      }
+    },
+    {
+      "domain": "DAST",
+      "tool": "owasp-zap",
+      "exit_code": 0,
+      "duration_seconds": 237.45,
+      "status": "SUCCEEDED_WITH_FINDINGS",
+      "findings_count": 15,
+      "severity_breakdown": {
+        "total": 15,
+        "critical": 0,
+        "high": 0,
+        "medium": 2,
+        "low": 7,
+        "info": 6
+      },
+      "tool_version": "2.17.1",
+      "scanned_targets": 1,
+      "skipped_targets": 0,
+      "errors": [],
+      "metadata": {
+        "sites": [
+          {
+            "name": "https://www.webpagetest.org",
+            "host": "www.webpagetest.org",
+            "port": "443",
+            "ssl": "true"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "total": 24,
+    "critical": 0,
+    "high": 8,
+    "medium": 3,
+    "low": 7,
+    "info": 6,
+    "risk_score": 100,
+    "risk_rating": "CRITICAL",
+    "by_domain": {
+      "CONTAINER": {
+        "total": 8,
+        "critical": 0,
+        "high": 8,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      },
+      "SAST": {
+        "total": 1,
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "info": 0
+      },
+      "DAST": {
+        "total": 15,
+        "critical": 0,
+        "high": 0,
+        "medium": 2,
+        "low": 7,
+        "info": 6
+      }
+    },
+    "by_scanner": {
+      "Trivy": 8,
+      "Semgrep": 1,
+      "OWASP ZAP": 15
+    },
+    "unique_cves": [
+      "CVE-2026-97044",
+      "CVE-2026-97047",
+      "CVE-2026-97048",
+      "CVE-2026-97049",
+      "CVE-2026-97050",
+      "CVE-2026-97053"
+    ],
+    "unique_cves_count": 6,
+    "unique_cwes": [
+      "CWE-1275",
+      "CWE-1325",
+      "CWE-264",
+      "CWE-319",
+      "CWE-401",
+      "CWE-405",
+      "CWE-407",
+      "CWE-497",
+      "CWE-524",
+      "CWE-525",
+      "CWE-565",
+      "CWE-693",
+      "CWE-770",
+      "CWE-923",
+      "CWE-942"
+    ],
+    "unique_cwes_count": 15,
+    "owasp_breakdown": {
+      "OWASP Top 10": 15,
+      "A05:2021 - Security Misconfiguration": 1,
+      "A02:2025 - Security Misconfiguration": 1
+    },
+    "top_affected_locations": [
+      {
+        "location": "usr/bin/pebble (stdlib@v1.27.4)",
+        "count": 6,
+        "highest_severity": "HIGH",
+        "domains": [
+          "CONTAINER"
+        ]
+      },
+      {
+        "location": "usr/bin/pebble (golang.org/x/net@v0.62.0)",
+        "count": 2,
+        "highest_severity": "HIGH",
+        "domains": [
+          "CONTAINER"
+        ]
+      },
+      {
+        "location": "https://www.webpagetest.org/ (5 occurrences)",
+        "count": 4,
+        "highest_severity": "MEDIUM",
+        "domains": [
+          "DAST"
+        ]
+      },
+      {
+        "location": "/src/backend/main.py:10",
+        "count": 1,
+        "highest_severity": "MEDIUM",
+        "domains": [
+          "SAST"
+        ]
+      },
+      {
+        "location": "https://www.webpagetest.org/ (2 occurrences)",
+        "count": 2,
+        "highest_severity": "LOW",
+        "domains": [
+          "DAST"
+        ]
+      },
+      {
+        "location": "https://www.webpagetest.org/ (4 occurrences)",
+        "count": 2,
+        "highest_severity": "LOW",
+        "domains": [
+          "DAST"
+        ]
+      },
+      {
+        "location": "https://www.webpagetest.org/robots.txt (1 occurrence)",
+        "count": 2,
+        "highest_severity": "LOW",
+        "domains": [
+          "DAST"
+        ]
+      },
+      {
+        "location": "https://www.webpagetest.org/ (1 occurrence)",
+        "count": 1,
+        "highest_severity": "LOW",
+        "domains": [
+          "DAST"
+        ]
+      },
+      {
+        "location": "https://www.webpagetest.org/work/ (1 occurrence)",
+        "count": 1,
+        "highest_severity": "LOW",
+        "domains": [
+          "DAST"
+        ]
+      },
+      {
+        "location": "https://www.webpagetest.org/forums/calendar.php (5 occurrences)",
+        "count": 1,
+        "highest_severity": "LOW",
+        "domains": [
+          "DAST"
+        ]
+      },
+      {
+        "location": "https://www.webpagetest.org/ (3 occurrences)",
+        "count": 1,
+        "highest_severity": "INFO",
+        "domains": [
+          "DAST"
+        ]
+      },
+      {
+        "location": "https://www.webpagetest.org/results/ (2 occurrences)",
+        "count": 1,
+        "highest_severity": "INFO",
+        "domains": [
+          "DAST"
+        ]
+      }
+    ],
+    "package_upgrade_targets": [
+      {
+        "package": "stdlib",
+        "installed_versions": [
+          "v1.27.4"
+        ],
+        "fixed_versions": [
+          "1.26.12, 1.27.5",
+          "1.27.5"
+        ],
+        "cve_count": 6,
+        "cves": [
+          "CVE-2026-97044",
+          "CVE-2026-97047",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97050",
+          "CVE-2026-97053"
+        ],
+        "highest_severity": "HIGH"
+      },
+      {
+        "package": "golang.org/x/net",
+        "installed_versions": [
+          "v0.62.0"
+        ],
+        "fixed_versions": [
+          "0.64.0"
+        ],
+        "cve_count": 2,
+        "cves": [
+          "CVE-2026-97044",
+          "CVE-2026-97047"
+        ],
+        "highest_severity": "HIGH"
+      }
+    ],
+    "failed_scanners": [
+      "IAC"
+    ]
+  },
+  "executive_summary": {
+    "highlights": [
+      "Application `vivekapp` completed 4/5 security domain scans with an overall risk rating of CRITICAL (risk score: 100/100).",
+      "Total findings detected: 24 (0 Critical, 8 High, 3 Medium, 7 Low, 6 Info).",
+      "Identified 6 distinct CVEs across dependencies and container layers.",
+      "Mapped weaknesses to 15 distinct CWE categories.",
+      "Scanner warnings/failures occurred in: IAC (checkov). Review Scanner Execution Telemetry for error details."
+    ],
+    "remediation_plan": [
+      {
+        "priority": "P1 - Urgent",
+        "category": "Critical & High Vulnerabilities",
+        "action": "Address 0 critical and 8 high severity issues across code, packages, and web endpoints before production release."
+      },
+      {
+        "priority": "P1 - Dependency Patching",
+        "category": "Software Composition & Container",
+        "action": "Upgrade vulnerable packages with available fixes: stdlib, golang.org/x/net."
+      },
+      {
+        "priority": "P2 - Runtime & HTTP Hardening",
+        "category": "Dynamic Application Security",
+        "action": "Resolve 15 runtime web alerts (security headers, transport/cookie hardening, input validation)."
+      }
+    ]
+  },
+  "remediation_plan": [
+    {
+      "priority": "P1 - Urgent",
+      "category": "Critical & High Vulnerabilities",
+      "action": "Address 0 critical and 8 high severity issues across code, packages, and web endpoints before production release."
+    },
+    {
+      "priority": "P1 - Dependency Patching",
+      "category": "Software Composition & Container",
+      "action": "Upgrade vulnerable packages with available fixes: stdlib, golang.org/x/net."
+    },
+    {
+      "priority": "P2 - Runtime & HTTP Hardening",
+      "category": "Dynamic Application Security",
+      "action": "Resolve 15 runtime web alerts (security headers, transport/cookie hardening, input validation)."
+    }
+  ],
+  "ai_compliance_analysis": "AI enrichment skipped (set LLM_API_KEY in .env to enable compliance synthesis).",
+  "findings": [
+    {
+      "scanner": "Trivy",
+      "domain": "CONTAINER",
+      "rule_id": "CVE-2026-97044",
+      "title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+      "severity": "HIGH",
+      "location": "usr/bin/pebble (golang.org/x/net@v0.62.0)",
+      "description": "Conversion of Unicode hostnames to ASCII did not limit the maximum size of DNS labels, resulting in potential excessive CPU consumption while processing a long, invalid hostname. IDNA processing now checks the length of labels for validity before conversion.",
+      "standards": [
+        "CVE:CVE-2026-97044",
+        "CWE-770"
+      ],
+      "remediation": "Upgrade `golang.org/x/net` from `v0.62.0` to `0.64.0`.",
+      "cvss": null,
+      "package": {
+        "name": "golang.org/x/net",
+        "pkg_id": "golang.org/x/net@v0.62.0",
+        "installed_version": "v0.62.0",
+        "fixed_version": "0.64.0",
+        "status": "fixed",
+        "ecosystem": "gobinary",
+        "class": "lang-pkgs",
+        "target": "usr/bin/pebble",
+        "path": null
+      },
+      "references": [
+        "https://avd.aquasec.com/nvd/cve-2026-97044",
+        "https://advisory.echohq.com/cve/CVE-2026-97044",
+        "https://go.dev/cl/851666",
+        "https://go.dev/cl/851765",
+        "https://go.dev/cl/868821",
+        "https://go.dev/cl/868822",
+        "https://go.dev/issue/82374",
+        "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+        "https://linux.oracle.com/cve/CVE-2026-97044.html",
+        "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+        "https://pkg.go.dev/vuln/GO-2026-7051"
+      ],
+      "raw_metadata": {
+        "published_date": "2026-12-10T22:21:08.41Z",
+        "last_modified_date": "2026-12-15T19:19:46.767Z",
+        "layer": {
+          "Digest": "sha256:687cca50abbec36c2bbea8c11568cac630d4a6f723ae19ccd2d19a7eb1b0be52",
+          "DiffID": "sha256:5f76d1b1229e40084c3abac712c5b5df73923074f1638dcc1c7b092c0da14b53"
+        },
+        "data_source": "The Go Vulnerability Database"
+      },
+      "id": "FND-0001"
+    },
+    {
+      "scanner": "Trivy",
+      "domain": "CONTAINER",
+      "rule_id": "CVE-2026-97047",
+      "title": "A malicious backend returning a very large number of trailers could ca ...",
+      "severity": "HIGH",
+      "location": "usr/bin/pebble (golang.org/x/net@v0.62.0)",
+      "description": "A malicious backend returning a very large number of trailers could cause excessive consumption in ReverseProxy, due to inefficient trailer deduplication in the net/http server. The server now handles deduplication of large numbers of trailers more efficiently.",
+      "standards": [
+        "CVE:CVE-2026-97047",
+        "CWE-407"
+      ],
+      "remediation": "Upgrade `golang.org/x/net` from `v0.62.0` to `0.64.0`.",
+      "cvss": null,
+      "package": {
+        "name": "golang.org/x/net",
+        "pkg_id": "golang.org/x/net@v0.62.0",
+        "installed_version": "v0.62.0",
+        "fixed_version": "0.64.0",
+        "status": "fixed",
+        "ecosystem": "gobinary",
+        "class": "lang-pkgs",
+        "target": "usr/bin/pebble",
+        "path": null
+      },
+      "references": [
+        "https://avd.aquasec.com/nvd/cve-2026-97047",
+        "https://advisory.echohq.com/cve/CVE-2026-97047",
+        "https://go.dev/cl/862201",
+        "https://go.dev/cl/868107",
+        "https://go.dev/cl/868481",
+        "https://go.dev/cl/868821",
+        "https://go.dev/issue/82948",
+        "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+        "https://linux.oracle.com/cve/CVE-2026-97047.html",
+        "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+        "https://pkg.go.dev/vuln/GO-2026-7052"
+      ],
+      "raw_metadata": {
+        "published_date": "2026-12-10T22:21:08.54Z",
+        "last_modified_date": "2026-12-15T19:19:47.487Z",
+        "layer": {
+          "Digest": "sha256:687cca50abbec36c2bbea8c11568cac630d4a6f723ae19ccd2d19a7eb1b0be52",
+          "DiffID": "sha256:5f76d1b1229e40084c3abac712c5b5df73923074f1638dcc1c7b092c0da14b53"
+        },
+        "data_source": "The Go Vulnerability Database"
+      },
+      "id": "FND-0002"
+    },
+    {
+      "scanner": "Trivy",
+      "domain": "CONTAINER",
+      "rule_id": "CVE-2026-97044",
+      "title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+      "severity": "HIGH",
+      "location": "usr/bin/pebble (stdlib@v1.27.4)",
+      "description": "Conversion of Unicode hostnames to ASCII did not limit the maximum size of DNS labels, resulting in potential excessive CPU consumption while processing a long, invalid hostname. IDNA processing now checks the length of labels for validity before conversion.",
+      "standards": [
+        "CVE:CVE-2026-97044",
+        "CWE-770"
+      ],
+      "remediation": "Upgrade `stdlib` from `v1.27.4` to `1.26.12, 1.27.5`.",
+      "cvss": null,
+      "package": {
+        "name": "stdlib",
+        "pkg_id": "stdlib@v1.27.4",
+        "installed_version": "v1.27.4",
+        "fixed_version": "1.26.12, 1.27.5",
+        "status": "fixed",
+        "ecosystem": "gobinary",
+        "class": "lang-pkgs",
+        "target": "usr/bin/pebble",
+        "path": null
+      },
+      "references": [
+        "https://avd.aquasec.com/nvd/cve-2026-97044",
+        "https://advisory.echohq.com/cve/CVE-2026-97044",
+        "https://go.dev/cl/851666",
+        "https://go.dev/cl/851765",
+        "https://go.dev/cl/868821",
+        "https://go.dev/cl/868822",
+        "https://go.dev/issue/82374",
+        "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+        "https://linux.oracle.com/cve/CVE-2026-97044.html",
+        "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+        "https://pkg.go.dev/vuln/GO-2026-7051"
+      ],
+      "raw_metadata": {
+        "published_date": "2026-12-10T22:21:08.41Z",
+        "last_modified_date": "2026-12-15T19:19:46.767Z",
+        "layer": {
+          "Digest": "sha256:687cca50abbec36c2bbea8c11568cac630d4a6f723ae19ccd2d19a7eb1b0be52",
+          "DiffID": "sha256:5f76d1b1229e40084c3abac712c5b5df73923074f1638dcc1c7b092c0da14b53"
+        },
+        "data_source": "The Go Vulnerability Database"
+      },
+      "id": "FND-0003"
+    },
+    {
+      "scanner": "Trivy",
+      "domain": "CONTAINER",
+      "rule_id": "CVE-2026-97047",
+      "title": "A malicious backend returning a very large number of trailers could ca ...",
+      "severity": "HIGH",
+      "location": "usr/bin/pebble (stdlib@v1.27.4)",
+      "description": "A malicious backend returning a very large number of trailers could cause excessive consumption in ReverseProxy, due to inefficient trailer deduplication in the net/http server. The server now handles deduplication of large numbers of trailers more efficiently.",
+      "standards": [
+        "CVE:CVE-2026-97047",
+        "CWE-407"
+      ],
+      "remediation": "Upgrade `stdlib` from `v1.27.4` to `1.26.12, 1.27.5`.",
+      "cvss": null,
+      "package": {
+        "name": "stdlib",
+        "pkg_id": "stdlib@v1.27.4",
+        "installed_version": "v1.27.4",
+        "fixed_version": "1.26.12, 1.27.5",
+        "status": "fixed",
+        "ecosystem": "gobinary",
+        "class": "lang-pkgs",
+        "target": "usr/bin/pebble",
+        "path": null
+      },
+      "references": [
+        "https://avd.aquasec.com/nvd/cve-2026-97047",
+        "https://advisory.echohq.com/cve/CVE-2026-97047",
+        "https://go.dev/cl/862201",
+        "https://go.dev/cl/868107",
+        "https://go.dev/cl/868481",
+        "https://go.dev/cl/868821",
+        "https://go.dev/issue/82948",
+        "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+        "https://linux.oracle.com/cve/CVE-2026-97047.html",
+        "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+        "https://pkg.go.dev/vuln/GO-2026-7052"
+      ],
+      "raw_metadata": {
+        "published_date": "2026-12-10T22:21:08.54Z",
+        "last_modified_date": "2026-12-15T19:19:47.487Z",
+        "layer": {
+          "Digest": "sha256:687cca50abbec36c2bbea8c11568cac630d4a6f723ae19ccd2d19a7eb1b0be52",
+          "DiffID": "sha256:5f76d1b1229e40084c3abac712c5b5df73923074f1638dcc1c7b092c0da14b53"
+        },
+        "data_source": "The Go Vulnerability Database"
+      },
+      "id": "FND-0004"
+    },
+    {
+      "scanner": "Trivy",
+      "domain": "CONTAINER",
+      "rule_id": "CVE-2026-97048",
+      "title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+      "severity": "HIGH",
+      "location": "usr/bin/pebble (stdlib@v1.27.4)",
+      "description": "A maliciously-crafted Content-Type or Content-Disposition header could cause excessive allocations in parsing, by including large numbers of unused RFC 2231 continuation parameters. This affects net/http.Request form parsing, net/http/httputil.ReverseProxy, and mime/multipart.Reader.",
+      "standards": [
+        "CVE:CVE-2026-97048",
+        "CWE-1325"
+      ],
+      "remediation": "Upgrade `stdlib` from `v1.27.4` to `1.26.12, 1.27.5`.",
+      "cvss": null,
+      "package": {
+        "name": "stdlib",
+        "pkg_id": "stdlib@v1.27.4",
+        "installed_version": "v1.27.4",
+        "fixed_version": "1.26.12, 1.27.5",
+        "status": "fixed",
+        "ecosystem": "gobinary",
+        "class": "lang-pkgs",
+        "target": "usr/bin/pebble",
+        "path": null
+      },
+      "references": [
+        "https://avd.aquasec.com/nvd/cve-2026-97048",
+        "https://go.dev/cl/870223",
+        "https://go.dev/issue/83243",
+        "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+        "https://linux.oracle.com/cve/CVE-2026-97048.html",
+        "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+        "https://pkg.go.dev/vuln/GO-2026-7037"
+      ],
+      "raw_metadata": {
+        "published_date": "2026-12-10T22:21:08.653Z",
+        "last_modified_date": "2026-12-15T19:19:48.137Z",
+        "layer": {
+          "Digest": "sha256:687cca50abbec36c2bbea8c11568cac630d4a6f723ae19ccd2d19a7eb1b0be52",
+          "DiffID": "sha256:5f76d1b1229e40084c3abac712c5b5df73923074f1638dcc1c7b092c0da14b53"
+        },
+        "data_source": "The Go Vulnerability Database"
+      },
+      "id": "FND-0005"
+    },
+    {
+      "scanner": "Trivy",
+      "domain": "CONTAINER",
+      "rule_id": "CVE-2026-97049",
+      "title": "A Content-Disposition header containing a small field and/or file name ...",
+      "severity": "HIGH",
+      "location": "usr/bin/pebble (stdlib@v1.27.4)",
+      "description": "A Content-Disposition header containing a small field and/or file name in a long header value (filled with spaces or other parameters) pinned the entire header in memory while only counting the field and file name against parsing limits.",
+      "standards": [
+        "CVE:CVE-2026-97049",
+        "CWE-401"
+      ],
+      "remediation": "Upgrade `stdlib` from `v1.27.4` to `1.26.12, 1.27.5`.",
+      "cvss": null,
+      "package": {
+        "name": "stdlib",
+        "pkg_id": "stdlib@v1.27.4",
+        "installed_version": "v1.27.4",
+        "fixed_version": "1.26.12, 1.27.5",
+        "status": "fixed",
+        "ecosystem": "gobinary",
+        "class": "lang-pkgs",
+        "target": "usr/bin/pebble",
+        "path": null
+      },
+      "references": [
+        "https://avd.aquasec.com/nvd/cve-2026-97049",
+        "https://go.dev/cl/870224",
+        "https://go.dev/issue/83244",
+        "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+        "https://linux.oracle.com/cve/CVE-2026-97049.html",
+        "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+        "https://pkg.go.dev/vuln/GO-2026-7039"
+      ],
+      "raw_metadata": {
+        "published_date": "2026-12-10T22:21:08.75Z",
+        "last_modified_date": "2026-12-16T16:20:00.517Z",
+        "layer": {
+          "Digest": "sha256:687cca50abbec36c2bbea8c11568cac630d4a6f723ae19ccd2d19a7eb1b0be52",
+          "DiffID": "sha256:5f76d1b1229e40084c3abac712c5b5df73923074f1638dcc1c7b092c0da14b53"
+        },
+        "data_source": "The Go Vulnerability Database"
+      },
+      "id": "FND-0006"
+    },
+    {
+      "scanner": "Trivy",
+      "domain": "CONTAINER",
+      "rule_id": "CVE-2026-97050",
+      "title": "When using the ReportErrorsWithLegacySemantics(true) option (always se ...",
+      "severity": "HIGH",
+      "location": "usr/bin/pebble (stdlib@v1.27.4)",
+      "description": "When using the ReportErrorsWithLegacySemantics(true) option (always set by encoding/json, off by default in encoding/json/v2), a malicious input could cause decoding to construct a large number of error values, leading to CPU and/or memory consumption disproportionate to the input size.",
+      "standards": [
+        "CVE:CVE-2026-97050",
+        "CWE-405"
+      ],
+      "remediation": "Upgrade `stdlib` from `v1.27.4` to `1.27.5`.",
+      "cvss": null,
+      "package": {
+        "name": "stdlib",
+        "pkg_id": "stdlib@v1.27.4",
+        "installed_version": "v1.27.4",
+        "fixed_version": "1.27.5",
+        "status": "fixed",
+        "ecosystem": "gobinary",
+        "class": "lang-pkgs",
+        "target": "usr/bin/pebble",
+        "path": null
+      },
+      "references": [
+        "https://avd.aquasec.com/nvd/cve-2026-97050",
+        "https://go.dev/cl/870225",
+        "https://go.dev/cl/871243",
+        "https://go.dev/issue/83251",
+        "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+        "https://linux.oracle.com/cve/CVE-2026-97050.html",
+        "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+        "https://pkg.go.dev/vuln/GO-2026-7038"
+      ],
+      "raw_metadata": {
+        "published_date": "2026-12-10T22:21:08.867Z",
+        "last_modified_date": "2026-12-15T19:19:48.76Z",
+        "layer": {
+          "Digest": "sha256:687cca50abbec36c2bbea8c11568cac630d4a6f723ae19ccd2d19a7eb1b0be52",
+          "DiffID": "sha256:5f76d1b1229e40084c3abac712c5b5df73923074f1638dcc1c7b092c0da14b53"
+        },
+        "data_source": "The Go Vulnerability Database"
+      },
+      "id": "FND-0007"
+    },
+    {
+      "scanner": "Trivy",
+      "domain": "CONTAINER",
+      "rule_id": "CVE-2026-97053",
+      "title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+      "severity": "HIGH",
+      "location": "usr/bin/pebble (stdlib@v1.27.4)",
+      "description": "Under certain circumstances, an HTTPS proxy could observe the content of HTTPS requests sent by a net/http client. If the client is configured to use an https:// proxy, and the client sends an unencrypted HTTP request to some target host via the proxy, the encrypted connection to the proxy was improperly placed in the client connection pool under the address of the target host. A subsequent encrypted HTTPS request to that target would then be sent directly to the proxy.",
+      "standards": [
+        "CVE:CVE-2026-97053",
+        "CWE-923"
+      ],
+      "remediation": "Upgrade `stdlib` from `v1.27.4` to `1.26.12, 1.27.5`.",
+      "cvss": null,
+      "package": {
+        "name": "stdlib",
+        "pkg_id": "stdlib@v1.27.4",
+        "installed_version": "v1.27.4",
+        "fixed_version": "1.26.12, 1.27.5",
+        "status": "fixed",
+        "ecosystem": "gobinary",
+        "class": "lang-pkgs",
+        "target": "usr/bin/pebble",
+        "path": null
+      },
+      "references": [
+        "https://avd.aquasec.com/nvd/cve-2026-97053",
+        "https://go.dev/cl/865664",
+        "https://go.dev/cl/865947",
+        "https://go.dev/cl/867325",
+        "https://go.dev/issue/83349",
+        "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+        "https://linux.oracle.com/cve/CVE-2026-97053.html",
+        "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+        "https://pkg.go.dev/vuln/GO-2026-7049"
+      ],
+      "raw_metadata": {
+        "published_date": "2026-12-10T22:21:08.98Z",
+        "last_modified_date": "2026-12-15T19:19:49.403Z",
+        "layer": {
+          "Digest": "sha256:687cca50abbec36c2bbea8c11568cac630d4a6f723ae19ccd2d19a7eb1b0be52",
+          "DiffID": "sha256:5f76d1b1229e40084c3abac712c5b5df73923074f1638dcc1c7b092c0da14b53"
+        },
+        "data_source": "The Go Vulnerability Database"
+      },
+      "id": "FND-0008"
+    },
+    {
+      "scanner": "Semgrep",
+      "domain": "SAST",
+      "rule_id": "python.fastapi.security.wildcard-cors.wildcard-cors",
+      "title": "CORS policy allows any origin (using wildcard '*'). This is insecure and should be avoided.",
+      "severity": "MEDIUM",
+      "location": "/src/backend/main.py:10",
+      "description": "CORS policy allows any origin (using wildcard '*'). This is insecure and should be avoided.",
+      "standards": [
+        "A05:2021 - Security Misconfiguration",
+        "A02:2025 - Security Misconfiguration",
+        "CWE-942: Permissive Cross-domain Policy with Untrusted Domains",
+        "Configuration"
+      ],
+      "remediation": "Review the flagged code path, validate untrusted inputs, and refactor using secure library primitives.",
+      "confidence": "MEDIUM",
+      "impact": "LOW",
+      "likelihood": "HIGH",
+      "code_location": {
+        "file": "/src/backend/main.py",
+        "start_line": 10,
+        "end_line": 10,
+        "start_col": 19,
+        "end_col": 24,
+        "snippet": "requires login"
+      },
+      "references": [
+        "https://owasp.org/Top10/A05_2021-Security_Misconfiguration",
+        "https://cwe.mitre.org/data/definitions/942.html",
+        "https://semgrep.dev/r/python.fastapi.security.wildcard-cors.wildcard-cors"
+      ],
+      "raw_metadata": {
+        "category": "security",
+        "subcategory": [
+          "vuln"
+        ],
+        "technology": [
+          "python",
+          "fastapi"
+        ],
+        "fingerprint": "requires login",
+        "has_dataflow_trace": false
+      },
+      "id": "FND-0009"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10038",
+      "title": "Content Security Policy (CSP) Header Not Set",
+      "severity": "MEDIUM",
+      "location": "https://www.webpagetest.org/ (5 occurrences)",
+      "description": "Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.",
+      "standards": [
+        "OWASP Top 10",
+        "CWE-693",
+        "WASC-15"
+      ],
+      "remediation": "Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.",
+      "confidence": "High",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10038-1",
+        "plugin_id": "10038",
+        "risk_desc": "Medium (High)",
+        "count": 5,
+        "other_info": "",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/",
+            "method": "GET"
+          },
+          {
+            "uri": "https://www.webpagetest.org/forums/calendar.php",
+            "method": "GET"
+          },
+          {
+            "uri": "https://www.webpagetest.org/forums/memberlist.php",
+            "method": "GET"
+          },
+          {
+            "uri": "https://www.webpagetest.org/result/",
+            "method": "GET"
+          },
+          {
+            "uri": "https://www.webpagetest.org/sitemap.xml",
+            "method": "GET"
+          }
+        ]
+      },
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html",
+        "https://www.w3.org/TR/CSP/",
+        "https://w3c.github.io/webappsec-csp/",
+        "https://web.dev/articles/csp",
+        "https://caniuse.com/#feat=contentsecuritypolicy",
+        "https://content-security-policy.com/"
+      ],
+      "id": "FND-0010"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10098",
+      "title": "Cross-Domain Misconfiguration",
+      "severity": "MEDIUM",
+      "location": "https://www.webpagetest.org/ (5 occurrences)",
+      "description": "Web browser data loading may be possible, due to a Cross Origin Resource Sharing (CORS) misconfiguration on the web server.",
+      "standards": [
+        "OWASP Top 10",
+        "CWE-264",
+        "WASC-14"
+      ],
+      "remediation": "Ensure that sensitive data is not available in an unauthenticated manner (using IP address white-listing, for instance).\nConfigure the \"Access-Control-Allow-Origin\" HTTP header to a more restrictive set of domains, or remove all CORS headers entirely, to allow the web browser to enforce the Same Origin Policy (SOP) in a more restrictive manner.",
+      "confidence": "Medium",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10098",
+        "plugin_id": "10098",
+        "risk_desc": "Medium (Medium)",
+        "count": 5,
+        "other_info": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing.",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/",
+            "method": "GET",
+            "evidence": "Access-Control-Allow-Origin: *",
+            "otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+          },
+          {
+            "uri": "https://www.webpagetest.org/forums/calendar.php",
+            "method": "GET",
+            "evidence": "Access-Control-Allow-Origin: *",
+            "otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+          },
+          {
+            "uri": "https://www.webpagetest.org/forums/memberlist.php",
+            "method": "GET",
+            "evidence": "Access-Control-Allow-Origin: *",
+            "otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+          },
+          {
+            "uri": "https://www.webpagetest.org/result/",
+            "method": "GET",
+            "evidence": "Access-Control-Allow-Origin: *",
+            "otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+          },
+          {
+            "uri": "https://www.webpagetest.org/sitemap.xml",
+            "method": "GET",
+            "evidence": "Access-Control-Allow-Origin: *",
+            "otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+          }
+        ]
+      },
+      "references": [
+        "https://vulncat.fortify.com/en/detail?category=HTML5&subcategory=Overly%20Permissive%20CORS%20Policy"
+      ],
+      "id": "FND-0011"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10054",
+      "title": "Cookie with SameSite Attribute None",
+      "severity": "LOW",
+      "location": "https://www.webpagetest.org/ (1 occurrence)",
+      "description": "A cookie has been set with its SameSite attribute set to \"none\", which means that the cookie can be sent as a result of a 'cross-site' request. The SameSite attribute is an effective counter measure to cross-site request forgery, cross-site script inclusion, and timing attacks.",
+      "standards": [
+        "OWASP Top 10",
+        "CWE-1275",
+        "WASC-13"
+      ],
+      "remediation": "Ensure that the SameSite attribute is set to either 'lax' or ideally 'strict' for all cookies.",
+      "confidence": "Medium",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10054-2",
+        "plugin_id": "10054",
+        "risk_desc": "Low (Medium)",
+        "count": 1,
+        "other_info": "",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/",
+            "method": "GET",
+            "param": "__cf_bm",
+            "evidence": "set-cookie: __cf_bm"
+          }
+        ]
+      },
+      "references": [
+        "https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-cookie-same-site"
+      ],
+      "id": "FND-0012"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10054",
+      "title": "Cookie without SameSite Attribute",
+      "severity": "LOW",
+      "location": "https://www.webpagetest.org/ (2 occurrences)",
+      "description": "A cookie has been set without the SameSite attribute, which means that the cookie can be sent as a result of a 'cross-site' request. The SameSite attribute is an effective counter measure to cross-site request forgery, cross-site script inclusion, and timing attacks.",
+      "standards": [
+        "OWASP Top 10",
+        "CWE-1275",
+        "WASC-13"
+      ],
+      "remediation": "Ensure that the SameSite attribute is set to either 'lax' or ideally 'strict' for all cookies.",
+      "confidence": "Medium",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10054-1",
+        "plugin_id": "10054",
+        "risk_desc": "Low (Medium)",
+        "count": 2,
+        "other_info": "",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/",
+            "method": "GET",
+            "param": "__cf_bm",
+            "evidence": "set-cookie: __cf_bm"
+          },
+          {
+            "uri": "https://www.webpagetest.org/robots.txt",
+            "method": "GET",
+            "param": "__cf_bm",
+            "evidence": "set-cookie: __cf_bm"
+          }
+        ]
+      },
+      "references": [
+        "https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-cookie-same-site"
+      ],
+      "id": "FND-0013"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10009",
+      "title": "In Page Banner Information Leak",
+      "severity": "LOW",
+      "location": "https://www.webpagetest.org/work/ (1 occurrence)",
+      "description": "The server returned a version banner string in the response content. Such information leaks may allow attackers to further target specific issues impacting the product and version in use.",
+      "standards": [
+        "OWASP Top 10",
+        "CWE-497",
+        "WASC-13"
+      ],
+      "remediation": "Configure the server to prevent such information leaks. For example:\nUnder Tomcat this is done via the \"server\" directive and implementation of custom error pages.\nUnder Apache this is done via the \"ServerSignature\" and \"ServerTokens\" directives.",
+      "confidence": "High",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10009",
+        "plugin_id": "10009",
+        "risk_desc": "Low (High)",
+        "count": 1,
+        "other_info": "There is a chance that the highlight in the finding is on a value in the headers, versus the actual matched string in the response body.",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/work/",
+            "method": "GET",
+            "evidence": "nginx/1.18.0",
+            "otherinfo": "There is a chance that the highlight in the finding is on a value in the headers, versus the actual matched string in the response body."
+          }
+        ]
+      },
+      "references": [
+        "https://wstg.owasp.org/v4.1/4-Web_Application_Security_Testing/08-Testing_for_Error_Handling/"
+      ],
+      "id": "FND-0014"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10063",
+      "title": "Permissions Policy Header Not Set",
+      "severity": "LOW",
+      "location": "https://www.webpagetest.org/forums/calendar.php (5 occurrences)",
+      "description": "Permissions Policy Header is an added layer of security that helps to restrict from unauthorized access or usage of browser/client features by web resources. This policy ensures the user privacy by limiting or specifying the features of the browsers can be used by the web resources. Permissions Policy provides a set of standard HTTP headers that allow website owners to limit which features of browsers can be used by the page such as camera, microphone, location, full screen etc.",
+      "standards": [
+        "OWASP Top 10",
+        "CWE-693",
+        "WASC-15"
+      ],
+      "remediation": "Ensure that your web server, application server, load balancer, etc. is configured to set the Permissions-Policy header.",
+      "confidence": "Medium",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10063-1",
+        "plugin_id": "10063",
+        "risk_desc": "Low (Medium)",
+        "count": 5,
+        "other_info": "",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/forums/calendar.php",
+            "method": "GET"
+          },
+          {
+            "uri": "https://www.webpagetest.org/forums/memberlist.php",
+            "method": "GET"
+          },
+          {
+            "uri": "https://www.webpagetest.org/forums/misc.php",
+            "method": "GET"
+          },
+          {
+            "uri": "https://www.webpagetest.org/sitemap.xml",
+            "method": "GET"
+          },
+          {
+            "uri": "https://www.webpagetest.org/testlog/",
+            "method": "GET"
+          }
+        ]
+      },
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy",
+        "https://developer.chrome.com/blog/feature-policy/",
+        "https://scotthelme.co.uk/a-new-security-header-feature-policy/",
+        "https://w3c.github.io/webappsec-feature-policy/",
+        "https://www.smashingmagazine.com/2018/12/feature-policy/"
+      ],
+      "id": "FND-0015"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10035",
+      "title": "Strict-Transport-Security Header Not Set",
+      "severity": "LOW",
+      "location": "https://www.webpagetest.org/ (5 occurrences)",
+      "description": "HTTP Strict Transport Security (HSTS) is a web security policy mechanism whereby a web server declares that complying user agents (such as a web browser) are to interact with it using only secure HTTPS connections (i.e. HTTP layered over TLS/SSL). HSTS is an IETF standards track protocol and is specified in RFC 6797.",
+      "standards": [
+        "OWASP Top 10",
+        "CWE-319",
+        "WASC-15"
+      ],
+      "remediation": "Ensure that your web server, application server, load balancer, etc. is configured to enforce Strict-Transport-Security.",
+      "confidence": "High",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10035-1",
+        "plugin_id": "10035",
+        "risk_desc": "Low (High)",
+        "count": 5,
+        "other_info": "",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/",
+            "method": "GET"
+          },
+          {
+            "uri": "https://www.webpagetest.org/forums/calendar.php",
+            "method": "GET"
+          },
+          {
+            "uri": "https://www.webpagetest.org/forums/memberlist.php",
+            "method": "GET"
+          },
+          {
+            "uri": "https://www.webpagetest.org/robots.txt",
+            "method": "GET"
+          },
+          {
+            "uri": "https://www.webpagetest.org/sitemap.xml",
+            "method": "GET"
+          }
+        ]
+      },
+      "references": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html",
+        "https://community.owasp.org/Security_Headers",
+        "https://en.wikipedia.org/wiki/HTTP_Strict_Transport_Security",
+        "https://caniuse.com/stricttransportsecurity",
+        "https://datatracker.ietf.org/doc/html/rfc6797"
+      ],
+      "id": "FND-0016"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10096",
+      "title": "Timestamp Disclosure - Unix",
+      "severity": "LOW",
+      "location": "https://www.webpagetest.org/ (4 occurrences)",
+      "description": "A timestamp was disclosed by the application/web server. - Unix",
+      "standards": [
+        "OWASP Top 10",
+        "CWE-497",
+        "WASC-13"
+      ],
+      "remediation": "Manually confirm that the timestamp data is not sensitive, and that the data cannot be aggregated to disclose exploitable patterns.",
+      "confidence": "Low",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10096",
+        "plugin_id": "10096",
+        "risk_desc": "Low (Low)",
+        "count": 4,
+        "other_info": "1797507928, which evaluates to: 2026-12-17 11:45:28.",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/",
+            "method": "GET",
+            "evidence": "1797507928",
+            "otherinfo": "1797507928, which evaluates to: 2026-12-17 11:45:28."
+          },
+          {
+            "uri": "https://www.webpagetest.org/",
+            "method": "GET",
+            "param": "set-cookie",
+            "evidence": "1797507928",
+            "otherinfo": "1797507928, which evaluates to: 2026-12-17 11:45:28."
+          },
+          {
+            "uri": "https://www.webpagetest.org/robots.txt",
+            "method": "GET",
+            "param": "set-cookie",
+            "evidence": "1797507928",
+            "otherinfo": "1797507928, which evaluates to: 2026-12-17 11:45:28."
+          },
+          {
+            "uri": "https://www.webpagetest.org/testlog.php",
+            "method": "GET",
+            "evidence": "1797507930",
+            "otherinfo": "1797507930, which evaluates to: 2026-12-17 11:45:30."
+          }
+        ]
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/200.html"
+      ],
+      "id": "FND-0017"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10021",
+      "title": "X-Content-Type-Options Header Missing",
+      "severity": "LOW",
+      "location": "https://www.webpagetest.org/robots.txt (1 occurrence)",
+      "description": "The Anti-MIME-Sniffing header X-Content-Type-Options was not set to 'nosniff'. This allows older versions of Internet Explorer and Chrome to perform MIME-sniffing on the response body, potentially causing the response body to be interpreted and displayed as a content type other than the declared content type. Current (early 2014) and legacy versions of Firefox will use the declared content type (if one is set), rather than performing MIME-sniffing.",
+      "standards": [
+        "OWASP Top 10",
+        "CWE-693",
+        "WASC-15"
+      ],
+      "remediation": "Ensure that the application/web server sets the Content-Type header appropriately, and that it sets the X-Content-Type-Options header to 'nosniff' for all web pages.\nIf possible, ensure that the end user uses a standards-compliant and modern web browser that does not perform MIME-sniffing at all, or that can be directed by the web application/web server to not perform MIME-sniffing.",
+      "confidence": "Medium",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10021",
+        "plugin_id": "10021",
+        "risk_desc": "Low (Medium)",
+        "count": 1,
+        "other_info": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses.",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/robots.txt",
+            "method": "GET",
+            "param": "x-content-type-options",
+            "otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+          }
+        ]
+      },
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/gg622941(v=vs.85)",
+        "https://community.owasp.org/Security_Headers"
+      ],
+      "id": "FND-0018"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-90033",
+      "title": "Loosely Scoped Cookie",
+      "severity": "INFO",
+      "location": "https://www.webpagetest.org/ (2 occurrences)",
+      "description": "Cookies can be scoped by domain or path. This check is only concerned with domain scope.The domain scope applied to a cookie determines which domains can access it. For example, a cookie can be scoped strictly to a subdomain e.g. www.nottrusted.com, or loosely scoped to a parent domain e.g. nottrusted.com. In the latter case, any subdomain of nottrusted.com can access the cookie. Loosely scoped cookies are common in mega-applications like google.com and live.com. Cookies set from a subdomain like app.foo.bar are transmitted only to that domain by the browser. However, cookies scoped to a parent-level domain may be transmitted to the parent, or any subdomain of the parent.",
+      "standards": [
+        "OWASP Top 10",
+        "CWE-565",
+        "WASC-15"
+      ],
+      "remediation": "Always scope cookies to a FQDN (Fully Qualified Domain Name).",
+      "confidence": "Low",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "90033",
+        "plugin_id": "90033",
+        "risk_desc": "Informational (Low)",
+        "count": 2,
+        "other_info": "The origin domain used for comparison was:\nwww.webpagetest.org\nCookie name: __cf_bm",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/",
+            "method": "GET",
+            "evidence": "Domain=webpagetest.org",
+            "otherinfo": "The origin domain used for comparison was:\nwww.webpagetest.org\nCookie name: __cf_bm"
+          },
+          {
+            "uri": "https://www.webpagetest.org/robots.txt",
+            "method": "GET",
+            "evidence": "Domain=webpagetest.org",
+            "otherinfo": "The origin domain used for comparison was:\nwww.webpagetest.org\nCookie name: __cf_bm"
+          }
+        ]
+      },
+      "references": [
+        "https://datatracker.ietf.org/doc/html/rfc6265#section-4.1",
+        "https://wstg.owasp.org/v4.1/4-Web_Application_Security_Testing/06-Session_Management_Testing/02-Testing_for_Cookies_Attributes/",
+        "https://code.google.com/archive/p/browsersec/wikis/Part2.wiki"
+      ],
+      "id": "FND-0019"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10109",
+      "title": "Modern Web Application",
+      "severity": "INFO",
+      "location": "https://www.webpagetest.org/ (4 occurrences)",
+      "description": "The application appears to be a modern web application. If you need to explore it automatically then the Client Spider may well be more effective than the standard one.",
+      "standards": [
+        "OWASP Top 10"
+      ],
+      "remediation": "This is an informational alert and so no changes are required.",
+      "confidence": "Medium",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10109",
+        "plugin_id": "10109",
+        "risk_desc": "Informational (Medium)",
+        "count": 4,
+        "other_info": "No links have been found while there are scripts, which is an indication that this is a modern web application.",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/",
+            "method": "GET",
+            "evidence": "<script>(function(){window._cf_chl_opt = {cFPWv: 'g',cH: 'CitewRvqcGZ1FY3PmERJUcxzJhr8nOaIayxWJyhmXDFZkzkLDbqJJe-mHolq9V2Qve5pqLUL3sBm0F5yxdO2jjbfLCay-Jo206olheTqRz8aHJnAcbiFneB2TKq5qK6R6Q',cITimeS: '1797507928',cRay: 'a6b5ae8bf99024f5',cTplC:1,cTplO:0,cTplV:5,cType: 'managed',cUPMDTk:\"/?__cf_chl_tk=Chhx33ukiOk4qr6Ue3nQq0rokE9jONDpIzTBpVYX5hrlJbUofch0GMYLN7gH3IWY2bvNqowKS8T7dng1u8vpHC6XIEjW1mipF0xuZub_K_5dZpjycj3OmgHqLtaDsmckRG7H82w\",cvId: '3',cZone: 'www.webpagetest.org',fa:\"/?__cf_chl_f_tk=Chhx33ukiOk4qr6Ue3nQq0rokE9jONDpIzTBpVYX5hrlJbUofch0GMYLN7gH3IWY2bvNqowKS8T7dng1u8vpHC6XIEjW1mipF0xuZub_K_5dZpjycj3OmgHqLtaDsmckRG7H82w\",md: 'Ct7rxdquCTeLeG7FdierJczx33fBDG96gbJkCfFLVTquz9giawpzsg8tmaH2XQe0LttcwMZGehTtzZM0tY2mPygrAKqbQPmzo4_1zCgKVf8YdvDez1A-bUbnxYT8Mor3k1fQykeGvQ4bGxUWuYqHo2kbXcjQveSVzUcDIYxr7ZXJv2oUWakwpm99dm0QSDLzJGOyT59cV25xjq1j3blzMpe-HxuE4yM0p0bFsSEtPmf1A2x0gsr4gmhhWZ0seJ_JBVUCfNg2KS9OG2j1xgVKLqBCTYN1KDea7Nknka_saA_G2Ghy5AjGpt1RqX44ywI1ob3zPyiAVnmLc9AfLqu4TeMx1aWXFavgIdG319547m1ziAZqh9E4J6Lyss1lylb1Kt9bVulbiQBA-1-U6d0C9NYB9Jv1ILI6oud3PdJqnCUja8EaoIcxzLri5wZNGlypWOBYiOYYRA_KlkhpJ4OKKeUq9SVvshCyHB0XJahj8fVyxLXKskPWR0Stdl0kH8Hr1Lorf8_dJ_AQ1XDDqQel2p8XFGVrri-rfn_9OpvXVIN0irhEzl8GFE9eCG5rwZD1CYzHQkbLGWRgNLtk3XZgHQhclSKh4l0NCjAQ3u0JW9MAUYCqDanvoEiCtYNhUg',mdrd: 'CtwYCzrrkaWc7iAs5_nXtIHRx3cW3SdPl4VjbCUwxoHPRbD_4BiyEmyU5nSIJCqXlOtzyBEK0vkeLvdeiV-BREhPLGg3HZSzAhdWosdAr6CtGex4w815b7ITBT7IOayWigE-5DGGcwxu0UIIHVjwQK01sTNl7elmiGxF-hWcw3DMcSV4-3OuoiltEKwK2p-wwXvC1ShVeARO37H6VKjuqxjzowHvUJdqJy9rOtJt',};var a = document.createElement('script');a.src = '/cdn-cgi/challenge-platform/h/g/orchestrate/chl_page/v1?ray=a6b5ae8bf99024f5';window._cf_chl_opt.cOgUHash = location.hash === '' && location.href.indexOf('#') !== -1 ? '#' : location.hash;window._cf_chl_opt.cOgUQuery = location.search === '' && location.href.slice(0, location.href.length - window._cf_chl_opt.cOgUHash.length).indexOf('?') !== -1 ? '?' : location.search;if (window.history && window.history.replaceState) {var ogU = location.pathname + window._cf_chl_opt.cOgUQuery + window._cf_chl_opt.cOgUHash;history.replaceState(null, null,\"/?__cf_chl_rt_tk=Chhx33ukiOk4qr6Ue3nQq0rokE9jONDpIzTBpVYX5hrlJbUofch0GMYLN7gH3IWY2bvNqowKS8T7dng1u8vpHC6XIEjW1mipF0xuZub_K_5dZpjycj3OmgHqLtaDsmckRG7H82w\"+ window._cf_chl_opt.cOgUHash);a.onload = function() {history.replaceState(null, null, ogU);}}document.getElementsByTagName('head')[0].appendChild(a);}());</script>",
+            "otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+          },
+          {
+            "uri": "https://www.webpagetest.org/",
+            "method": "GET",
+            "evidence": "<script>(function(){window._cf_chl_opt = {cFPWv: 'g',cH: 'CpU0tvhaqVlJKz_HYdtbXEpO6aGT9VeP5bTeSwL99DxnJAgz7smDMMDSkMhsmdQV_yNQmsuXCiK1FW1Vpk5FxfRGo4RKwFWTf_fDbYLJKZyxwKF4F_KFdo_Uli-UnfgWgA',cITimeS: '1797507928',cRay: 'a6b5ae885e5e7f00',cTplC:1,cTplO:0,cTplV:5,cType: 'managed',cUPMDTk:\"/?__cf_chl_tk=CseZYgnvUPxON9F7aB-YFxBmLVo1flvMgdWQWzy_buhnrDtBo3kfwlOEolZobGqKEOAlxa18Nr52KAZCrUnoLM-lDU5GwhJKqnYewln-05dKn6ft0mCLG0JodNniFsIvxSwHACXQ7wnDSdwM5wxX4SV3OUI3N6k\",cvId: '3',cZone: 'www.webpagetest.org',fa:\"/?__cf_chl_f_tk=CseZYgnvUPxON9F7aB-YFxBmLVo1flvMgdWQWzy_buhnrDtBo3kfwlOEolZobGqKEOAlxa18Nr52KAZCrUnoLM-lDU5GwhJKqnYewln-05dKn6ft0mCLG0JodNniFsIvxSwHACXQ7wnDSdwM5wxX4SV3OUI3N6k\",md: 'CozpjRuLftHPvKsJfe6xASgSOW3XuQClrTt1b9N_9DxIhpmpbAB-41QhhxFtdWTQzPLbZxmviEU96q2489untgp2xu4NsZTFBDXcrnoWw-nFKTFELyQqJKqhM1ZPcQs-3PszPS9Ay5Ix-n2WNhvOVphEDmdlJxphMyrN6FKi6Oo4r0ZulJ3vwd77rgnKWpEpd97FP-CUOFNSvM7us1X3dyW8EGU_iDd6Mk85cKWzng-PBIQ__plvCI5JP_Jr2va1xb2fS0YMINw3RXkNFP2NTAHA3scp-I0WDseMYNpj0iEW-ukc_hN1OC2WRL1SaBWmn49wUags2LCvwfwcdca4nQyHrDlp5-T8x7HtmI-gBYvl00Ml6md6fyw5oAgMxZUcxIC9W0VsXywGLa-4xF-ORbJAQtlmW72w47NMbhFqZjVW-meSpzxvu8M_C05vDRSIhYOsOipQUO0UKuh4vH9MpRxUgTDODN7oq7EfNgGXK0cDBPS41NFUVEPAYOwKGBfA8AdT-yYbn8SrgL9KIBPwRCnBEitui6Zh5yJNlp_y07dZmwqXKyokxItF7KTW9cPjBbdl-rsKu0tJaXApmQUtK2ZIUadVmKkkxvlAFzuQ-VJz1xsZUduKNPbix5YfnOcP2ALPvf85a1rwiJG-YwaxmptJHLHo',mdrd: 'ClXjQSkQvnm7E7ckG4rK1MHxma_Y60twQAXK8nUrr22HQudBw3lIzTEYOgN85MWfQrgmlF-f2FLn05cG5wl48teAvZNFqEKI_FcKK1ijGnIuStF6iiHYK3syzRwPXS_-37tNvceh-OHPvH4iAecdM4f1dyTgFtTYIAvuzk5z9gvBwPzfJMZo0ItqOtWNYhN6ojgsEVnja7Kr--lUFWc0Is8M8tmcQ12DryfVrE2DWZ2hbBrW2_mDFE5KH9lKYudu6fU8FNh4MHpuhXdLZgXJ07los94eFIFTmx2YWrhLWDkn8mqnCRTiNwQa9mtj9uPSeCWDIYgwTqrWjnIGgmmE9-T9sfqjwS_OCEgEs-P63I6QoaSqQ2o0MrBLyoJ0',};var a = document.createElement('script');a.src = '/cdn-cgi/challenge-platform/h/g/orchestrate/chl_page/v1?ray=a6b5ae885e5e7f00';window._cf_chl_opt.cOgUHash = location.hash === '' && location.href.indexOf('#') !== -1 ? '#' : location.hash;window._cf_chl_opt.cOgUQuery = location.search === '' && location.href.slice(0, location.href.length - window._cf_chl_opt.cOgUHash.length).indexOf('?') !== -1 ? '?' : location.search;if (window.history && window.history.replaceState) {var ogU = location.pathname + window._cf_chl_opt.cOgUQuery + window._cf_chl_opt.cOgUHash;history.replaceState(null, null,\"/?__cf_chl_rt_tk=CseZYgnvUPxON9F7aB-YFxBmLVo1flvMgdWQWzy_buhnrDtBo3kfwlOEolZobGqKEOAlxa18Nr52KAZCrUnoLM-lDU5GwhJKqnYewln-05dKn6ft0mCLG0JodNniFsIvxSwHACXQ7wnDSdwM5wxX4SV3OUI3N6k\"+ window._cf_chl_opt.cOgUHash);a.onload = function() {history.replaceState(null, null, ogU);}}document.getElementsByTagName('head')[0].appendChild(a);}());</script>",
+            "otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+          },
+          {
+            "uri": "https://www.webpagetest.org/testlog.php",
+            "method": "GET",
+            "evidence": "<script>(function(){window._cf_chl_opt = {cFPWv: 'g',cH: 'Cr_zn3F8OBnwFeADQNxWJ2lINaDfQPLiytI06zv4zBg5up0Sw2CbIoN_SLzK0cbhL6DZb_k2MXPci4I8yhYt43EbGOgnTsbhLgHxw_FZG-ODXemXEZF9JvH5lKx2jiJtLQ',cITimeS: '1797507930',cRay: 'a6b5ae940e1f7edc',cTplC:1,cTplO:0,cTplV:5,cType: 'managed',cUPMDTk:\"/testlog.php?__cf_chl_tk=CgGFDRF2v3SLnHhnMRJsGaUCImOMpyUw-g1Em6Pxn0MjUwGwcoxYv5nadOkUtLGL6WaNR-LxmzwhGuMQIKBQ5xUTfsCWzrzP65P2c2V2iBmPqFZnqC05yAeTN_t4DFyxMNGxP3Y\",cvId: '3',cZone: 'www.webpagetest.org',fa:\"/testlog.php?__cf_chl_f_tk=CgGFDRF2v3SLnHhnMRJsGaUCImOMpyUw-g1Em6Pxn0MjUwGwcoxYv5nadOkUtLGL6WaNR-LxmzwhGuMQIKBQ5xUTfsCWzrzP65P2c2V2iBmPqFZnqC05yAeTN_t4DFyxMNGxP3Y\",md: 'ChsiWtaC8Xf39x67vO8n5XNnyZo0kVSY9vcg2YQVah6ARoZ_3HbJxMGCY6khFHRB5vFZAVukeisIL1rgw7WGRuAn-j09RFhFSyFmVzOKxFoBAB8M-U_FVbo72yCe6_y42B_x1C9Mmolu5Wk6KIL6sfQxgIVF3flJ7b6j2OA3Ta61hEJN31_wgogHEMyNuwsddc0Mt6lp68x7TqbnRQJXxT8fvEliDvkXsxuSiAWXYuwsw9bMJd_uBgko_hLLivlmgve50bJMOkQRxdX_qO5PyHZTW_yNHt-ra_2KWDlEywU3BemJRUho1IRL12jUtPZ-U6-45VCvg0aRtpt0TdIXJMKNGEvjShmY07rot175H5lRa24YEC8qUhIoW199sHYxcXtfZ0TIeCwl4L_X8goPbwrs7rPe4XqIrPrIPxaCGaFz0AGmNRBanq5noFeqQmjVmH3thBi0qT5RONUllsVflQchnCm68PvWOSBLDOtW67i0aJBbG8Mo324jmN1lWDWB4X5R8RcNuqHdoQKhmywTp0ubY2tnWd7nToScK1BzR-YMAcDd3VAmUVOy5p10EH1lDlPDBNXWj2ZQ733BFgEFqnTnOB0oa7IYSaijurP2VwovMdworI810pVM9syWOE9RJGg8sa_YabJAqg',mdrd: 'Cq2AMATJ45h9XOUKzk5O-TXdDNxQoaKbeOYYzYqy5CWN5b4g63fhd-TG7Udyb7ZKbgC9BdQmNQkbpIRhjlPoZ0zhcX6LNvgck_6gu1lS2Po_JzbD3zNlTJ29l1C1YYk9CSbi67DHGoGzhUZiZSffGpvG8w1vCyCk5mijAypQ9IzUaGQFEemIwV81LBgSGEzxOKnwqp8APeNM5ynS7-ZkM0yxWkKoQXaV6YdYsuISgX_Y_9UQfWrCzq6FqBHa_xCjWfVwmiV0N_7mgLQfldb4WjPVNEJV83IEFEb4RnOv8CBjLNZ0zJKnlhTi7w',};var a = document.createElement('script');a.src = '/cdn-cgi/challenge-platform/h/g/orchestrate/chl_page/v1?ray=a6b5ae940e1f7edc';window._cf_chl_opt.cOgUHash = location.hash === '' && location.href.indexOf('#') !== -1 ? '#' : location.hash;window._cf_chl_opt.cOgUQuery = location.search === '' && location.href.slice(0, location.href.length - window._cf_chl_opt.cOgUHash.length).indexOf('?') !== -1 ? '?' : location.search;if (window.history && window.history.replaceState) {var ogU = location.pathname + window._cf_chl_opt.cOgUQuery + window._cf_chl_opt.cOgUHash;history.replaceState(null, null,\"/testlog.php?__cf_chl_rt_tk=CgGFDRF2v3SLnHhnMRJsGaUCImOMpyUw-g1Em6Pxn0MjUwGwcoxYv5nadOkUtLGL6WaNR-LxmzwhGuMQIKBQ5xUTfsCWzrzP65P2c2V2iBmPqFZnqC05yAeTN_t4DFyxMNGxP3Y\"+ window._cf_chl_opt.cOgUHash);a.onload = function() {history.replaceState(null, null, ogU);}}document.getElementsByTagName('head')[0].appendChild(a);}());</script>",
+            "otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+          },
+          {
+            "uri": "https://www.webpagetest.org/work/",
+            "method": "GET",
+            "evidence": "<script type=\"module\" src=\"https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092\" integrity=\"sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==\" data-cf-beacon='{\"version\":\"2024.11.0\",\"token\":\"68fd81f5374e45e8a948488e703cd665\",\"spa\":2}' crossorigin=\"anonymous\"></script>",
+            "otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+          }
+        ]
+      },
+      "references": [],
+      "id": "FND-0020"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10049",
+      "title": "Non-Storable Content",
+      "severity": "INFO",
+      "location": "https://www.webpagetest.org/ (5 occurrences)",
+      "description": "The response contents are not storable by caching components such as proxy servers. If the response does not contain sensitive, personal or user-specific information, it may benefit from being stored and cached, to improve performance.",
+      "standards": [
+        "OWASP Top 10",
+        "CWE-524",
+        "WASC-13"
+      ],
+      "remediation": "The content may be marked as storable by ensuring that the following conditions are satisfied:\nThe request method must be understood by the cache and defined as being cacheable (\"GET\", \"HEAD\", and \"POST\" are currently defined as cacheable)\nThe response status code must be understood by the cache (one of the 1XX, 2XX, 3XX, 4XX, or 5XX response classes are generally understood)\nThe \"no-store\" cache directive must not appear in the request or response header fields\nFor caching by \"shared\" caches such as \"proxy\" caches, the \"private\" response directive must not appear in the response\nFor caching by \"shared\" caches such as \"proxy\" caches, the \"Authorization\" header field must not appear in the request, unless the response explicitly allows it (using one of the \"must-revalidate\", \"public\", or \"s-maxage\" Cache-Control response directives)\nIn addition to the conditions above, at least one of the following conditions must also be satisfied by the response:\nIt must contain an \"Expires\" header field\nIt must contain a \"max-age\" response directive\nFor \"shared\" caches such as \"proxy\" caches, it must contain a \"s-maxage\" response directive\nIt must contain a \"Cache Control Extension\" that allows it to be cached\nIt must have a status code that is defined as cacheable by default (200, 203, 204, 206, 300, 301, 404, 405, 410, 414, 501).",
+      "confidence": "Medium",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10049-1",
+        "plugin_id": "10049",
+        "risk_desc": "Informational (Medium)",
+        "count": 5,
+        "other_info": "",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/",
+            "method": "GET",
+            "evidence": "403"
+          },
+          {
+            "uri": "https://www.webpagetest.org/forums/member.php",
+            "method": "GET",
+            "evidence": "no-store"
+          },
+          {
+            "uri": "https://www.webpagetest.org/forums/memberlist.php",
+            "method": "GET",
+            "evidence": "no-store"
+          },
+          {
+            "uri": "https://www.webpagetest.org/forums/misc.php",
+            "method": "GET",
+            "evidence": "no-store"
+          },
+          {
+            "uri": "https://www.webpagetest.org/sitemap.xml",
+            "method": "GET",
+            "evidence": "no-store"
+          }
+        ]
+      },
+      "references": [
+        "https://datatracker.ietf.org/doc/html/rfc7234",
+        "https://datatracker.ietf.org/doc/html/rfc7231",
+        "https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html"
+      ],
+      "id": "FND-0021"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10015",
+      "title": "Re-examine Cache-control Directives",
+      "severity": "INFO",
+      "location": "https://www.webpagetest.org/robots.txt (1 occurrence)",
+      "description": "The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached.",
+      "standards": [
+        "OWASP Top 10",
+        "CWE-525",
+        "WASC-13"
+      ],
+      "remediation": "For secure content, ensure the cache-control HTTP header is set with \"no-cache, no-store, must-revalidate\". If an asset should be cached consider setting the directives \"public, max-age, immutable\".",
+      "confidence": "Low",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10015",
+        "plugin_id": "10015",
+        "risk_desc": "Informational (Low)",
+        "count": 1,
+        "other_info": "",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/robots.txt",
+            "method": "GET",
+            "param": "cache-control",
+            "evidence": "public, max-age=14400"
+          }
+        ]
+      },
+      "references": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control",
+        "https://grayduck.mn/2021/09/13/cache-control-recommendations/"
+      ],
+      "id": "FND-0022"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10112",
+      "title": "Session Management Response Identified",
+      "severity": "INFO",
+      "location": "https://www.webpagetest.org/ (3 occurrences)",
+      "description": "The given response has been identified as containing a session management token. The 'Other Info' field contains a set of header tokens that can be used in the Header Based Session Management Method. If the request is in a context which has a Session Management Method set to \"Auto-Detect\" then this rule will change the session management to use the tokens identified.",
+      "standards": [
+        "OWASP Top 10"
+      ],
+      "remediation": "This is an informational alert rather than a vulnerability and so there is nothing to fix.",
+      "confidence": "Medium",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10112",
+        "plugin_id": "10112",
+        "risk_desc": "Informational (Medium)",
+        "count": 3,
+        "other_info": "cookie:__cf_bm",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/",
+            "method": "GET",
+            "param": "__cf_bm",
+            "evidence": "__cf_bm",
+            "otherinfo": "cookie:__cf_bm"
+          },
+          {
+            "uri": "https://www.webpagetest.org/robots.txt",
+            "method": "GET",
+            "param": "__cf_bm",
+            "evidence": "__cf_bm",
+            "otherinfo": "cookie:__cf_bm"
+          },
+          {
+            "uri": "https://www.webpagetest.org/robots.txt",
+            "method": "GET",
+            "param": "__cf_bm",
+            "evidence": "__cf_bm",
+            "otherinfo": "cookie:__cf_bm"
+          }
+        ]
+      },
+      "references": [
+        "https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/"
+      ],
+      "id": "FND-0023"
+    },
+    {
+      "scanner": "OWASP ZAP",
+      "domain": "DAST",
+      "rule_id": "ZAP-10049",
+      "title": "Storable and Cacheable Content",
+      "severity": "INFO",
+      "location": "https://www.webpagetest.org/results/ (2 occurrences)",
+      "description": "The response contents are storable by caching components such as proxy servers, and may be retrieved directly from the cache, rather than from the origin server by the caching servers, in response to similar requests from other users. If the response data is sensitive, personal or user-specific, this may result in sensitive information being leaked. In some cases, this may even result in a user gaining complete control of the session of another user, depending on the configuration of the caching components in use in their environment. This is primarily an issue where \"shared\" caching servers such as \"proxy\" caches are configured on the local network. This configuration is typically found in corporate or educational environments, for instance.",
+      "standards": [
+        "OWASP Top 10",
+        "CWE-524",
+        "WASC-13"
+      ],
+      "remediation": "Validate that the response does not contain sensitive, personal or user-specific information. If it does, consider the use of the following HTTP response headers, to limit, or prevent the content being stored and retrieved from the cache by another user:\nCache-Control: no-cache, no-store, must-revalidate, private\nPragma: no-cache\nExpires: 0\nThis configuration directs both HTTP 1.0 and HTTP 1.1 compliant caching servers to not store the response, and to not retrieve the response (without validation) from the cache, in response to a similar request.",
+      "confidence": "Medium",
+      "dast_details": {
+        "site": "https://www.webpagetest.org",
+        "alert_ref": "10049-3",
+        "plugin_id": "10049",
+        "risk_desc": "Informational (Medium)",
+        "count": 2,
+        "other_info": "In the absence of an explicitly specified caching lifetime directive in the response, a liberal lifetime heuristic of 1 year was assumed. This is permitted by rfc7234.",
+        "instances": [
+          {
+            "uri": "https://www.webpagetest.org/results/",
+            "method": "GET",
+            "otherinfo": "In the absence of an explicitly specified caching lifetime directive in the response, a liberal lifetime heuristic of 1 year was assumed. This is permitted by rfc7234."
+          },
+          {
+            "uri": "https://www.webpagetest.org/robots.txt",
+            "method": "GET",
+            "evidence": "max-age=14400"
+          }
+        ]
+      },
+      "references": [
+        "https://datatracker.ietf.org/doc/html/rfc7234",
+        "https://datatracker.ietf.org/doc/html/rfc7231",
+        "https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html"
+      ],
+      "id": "FND-0024"
+    }
+  ]
+}

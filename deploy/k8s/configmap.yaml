@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sentinelmesh-config
+  namespace: sentinelmesh
+data:
+  REDIS_URL: "redis://sentinelmesh-redis:6379/0"
+  WORKSPACE_ROOT: "/tmp/devsecops_workspaces"
+  REPORTS_DIR: "/app/reports"
+  DATA_DIR: "/app/data"
+  LOGS_DIR: "/app/logs"
+  DATABASE_PATH: "/app/data/sentinelmesh.db"
+  ALLOW_SELF_SIGNUP: "false"
+  RATE_LIMIT_AUTH_PER_MIN: "25"
+  RATE_LIMIT_SCAN_PER_MIN: "20"
+  RATE_LIMIT_INTEL_PER_MIN: "15"
+  RATE_LIMIT_API_PER_MIN: "300"
+  LLM_BASE_URL: "http://host.docker.internal:11434/v1"
+  LLM_MODEL: "qwen3.5:4b"
+  LLM_TIMEOUT: "180"
+  LLM_MAX_TOKENS: "2500"

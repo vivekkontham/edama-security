@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edama Security — Enterprise DevSecOps &amp; CNAPP Security Console</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3.4.0" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- AUTHENTICATION & USER ONBOARDING GATE -->
+  <div id="auth-gate" class="auth-gate">
+    <div class="auth-shell">
+      <div class="auth-brand-panel">
+        <div class="brand-badge-lg">ES</div>
+        <h1>Edama Security</h1>
+        <p class="auth-lead">Unified Multi-Agent Security Posture Management across Code, Dependencies, IaC, Containers &amp; Live Web Apps.</p>
+        <div class="auth-feature-list">
+          <div class="auth-feature-item">
+            <span class="feature-dot cyan"></span>
+            <div><strong>5-Domain Autonomous Scanners</strong><div class="hint">SAST (Semgrep), SCA &amp; Secrets (Trivy), IaC (Checkov), Container, DAST (ZAP)</div></div>
+          </div>
+          <div class="auth-feature-item">
+            <span class="feature-dot indigo"></span>
+            <div><strong>AES-256-GCM Encrypted Vault</strong><div class="hint">All projects, vulnerabilities, scan logs &amp; reports encrypted at rest</div></div>
+          </div>
+          <div class="auth-feature-item">
+            <span class="feature-dot emerald"></span>
+            <div><strong>Correlated Security Graph &amp; Local AI</strong><div class="hint">Attack path graph, Threat Score (0–100) &amp; Ollama compliance synthesis</div></div>
+          </div>
+          <div class="auth-feature-item">
+            <span class="feature-dot amber"></span>
+            <div><strong>Granular RBAC Governance</strong><div class="hint">Admin, Security Engineer, Developer &amp; Viewer access controls</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <!-- INITIAL ADMIN SETUP (FIRST RUN) -->
+        <div id="auth-setup-panel" class="hidden">
+          <span class="tag">First-Run Platform Initialization</span>
+          <h2 style="margin:10px 0 4px;">Create Administrator Account</h2>
+          <p class="card-desc">Initialize Edama Security RBAC and unlock the encrypted security database.</p>
+          <form id="setup-admin-form">
+            <div class="form-group">
+              <label for="setup-fullname">Full Name *</label>
+              <input type="text" id="setup-fullname" placeholder="e.g. Vivek Kontham" required minlength="2" />
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label for="setup-username">Username *</label>
+                <input type="text" id="setup-username" placeholder="admin" required pattern="^[a-zA-Z0-9._-]+$" minlength="3" />
+              </div>
+              <div class="form-group">
+                <label for="setup-email">Work Email *</label>
+                <input type="email" id="setup-email" placeholder="security@company.com" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="setup-password">Password * (min 8 chars, include letter &amp; number/symbol)</label>
+              <input type="password" id="setup-password" placeholder="Strong passphrase" required minlength="8" autocomplete="new-password" />
+            </div>
+            <label class="consent-check">
+              <input type="checkbox" id="setup-consent" required />
+              <span>I accept the <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="terms">Terms &amp; Conditions</button> and <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="privacy">Privacy Policy</button> (strictly necessary account data only). *</span>
+            </label>
+            <label class="consent-check" style="margin-top:0;">
+              <input type="checkbox" id="setup-analytics-consent" />
+              <span>Optional: Enable privacy-respecting internal usage analytics (no third-party trackers).</span>
+            </label>
+            <button type="submit" class="btn btn-primary btn-block">Initialize Platform &amp; Sign In</button>
+            <div id="setup-feedback" role="alert"></div>
+          </form>
+        </div>
+
+        <!-- LOGIN / ONBOARDING TABS -->
+        <div id="auth-login-register-panel" class="hidden">
+          <div class="auth-mode-tabs">
+            <button type="button" class="auth-mode-tab active" data-auth-mode="login">Sign In</button>
+            <button type="button" class="auth-mode-tab" data-auth-mode="register">Team Onboarding</button>
+          </div>
+
+          <form id="login-form">
+            <h2 style="margin:8px 0 4px;">Welcome Back</h2>
+            <p class="card-desc">Sign in to access your security posture console.</p>
+            <div class="form-group">
+              <label for="login-username">Username or Email *</label>
+              <input type="text" id="login-username" placeholder="username or email" required autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password *</label>
+              <input type="password" id="login-password" placeholder="Enter password" required autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            <div id="login-feedback"></div>
+          </form>
+
+          <form id="register-form" class="hidden">
+            <h2 style="margin:8px 0 4px;">New User Onboarding</h2>
+            <p class="card-desc" id="register-subtitle">Use an admin invite token for assigned RBAC role, or onboard with standard viewer access.</p>
+            <div class="form-group">
+              <label for="reg-invite-token">Invite Token (Optional)</label>
+              <input type="text" id="reg-invite-token" placeholder="sm_inv_..." autocomplete="off" />
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label for="reg-fullname">Full Name *</label>
+                <input type="text" id="reg-fullname" placeholder="Jane Doe" required minlength="2" />
+              </div>
+              <div class="form-group">
+                <label for="reg-username">Username *</label>
+                <input type="text" id="reg-username" placeholder="jane.doe" required pattern="^[a-zA-Z0-9._-]+$" minlength="3" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="reg-email">Work Email *</label>
+              <input type="email" id="reg-email" placeholder="jane@company.com" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-password">Password * (min 8 chars, include letter &amp; number/symbol)</label>
+              <input type="password" id="reg-password" placeholder="Create password" required minlength="8" autocomplete="new-password" />
+            </div>
+            <label class="consent-check">
+              <input type="checkbox" id="reg-consent" required />
+              <span>I consent to processing of strictly necessary onboarding data under the <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="privacy">Privacy Policy</button> &amp; <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="terms">Terms &amp; Conditions</button>. *</span>
+            </label>
+            <label class="consent-check" style="margin-top:0;">
+              <input type="checkbox" id="reg-analytics-consent" />
+              <span>Optional: Enable anonymized product usage analytics.</span>
+            </label>
+            <button type="submit" class="btn btn-primary btn-block">Complete Onboarding &amp; Sign In</button>
+            <div id="register-feedback" role="alert"></div>
+          </form>
+        </div>
+        <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px;">
+          <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="privacy">Privacy Policy</button>
+          <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="terms">Terms &amp; Conditions</button>
+          <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="cookies">Cookie Policy</button>
+          <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="legal_risks">Legal &amp; Local Laws</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN ENTERPRISE SECURITY CONSOLE SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar" aria-label="Application Sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">ES</div>
+        <div>
+          <div class="brand-title">Edama Security</div>
+          <div class="brand-sub">Enterprise DevSecOps</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-scroll" aria-label="Primary Navigation">
+        <div class="nav-group-label">Posture &amp; Assets</div>
+        <button class="nav-item active" data-tab="dashboard">
+          <span class="nav-ico">◈</span><span>Command Center</span>
+        </button>
+        <button class="nav-item" data-tab="projects">
+          <span class="nav-ico">◫</span><span>Projects &amp; Assets</span>
+        </button>
+        <button class="nav-item" data-tab="vulnerabilities">
+          <span class="nav-ico">⚠</span><span>Vulnerabilities</span>
+          <span class="nav-badge" id="nav-vuln-badge">0</span>
+        </button>
+        <button class="nav-item" data-tab="risks">
+          <span class="nav-ico">⛨</span><span>Risk Register &amp; Dossier</span>
+          <span class="nav-badge" id="nav-risk-badge">0</span>
+        </button>
+        <button class="nav-item" data-tab="threat-intel">
+          <span class="nav-ico">⚡</span><span>Zero-Day Threat Intel</span>
+          <span class="nav-badge" id="nav-intel-badge">0</span>
+        </button>
+
+        <div class="nav-group-label">Security Operations</div>
+        <button class="nav-item" data-tab="reports">
+          <span class="nav-ico">◉</span><span>Security Graph &amp; Reports</span>
+        </button>
+        <button class="nav-item" data-tab="launch" data-perm="scans:run">
+          <span class="nav-ico">▶</span><span>Launch Scan</span>
+        </button>
+        <button class="nav-item" data-tab="schedules">
+          <span class="nav-ico">⏱</span><span>Schedules</span>
+        </button>
+
+        <div class="nav-group-label">Governance &amp; Observability</div>
+        <button class="nav-item" data-tab="logs">
+          <span class="nav-ico">▤</span><span>Logs &amp; Audit</span>
+        </button>
+        <button class="nav-item" data-tab="access">
+          <span class="nav-ico" aria-hidden="true">⛨</span><span>Team, RBAC &amp; Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip" id="sidebar-user-chip">
+          <div class="user-avatar" id="user-avatar-initials">U</div>
+          <div class="user-meta">
+            <div class="user-name" id="user-display-name">User</div>
+            <div class="user-role-row">
+              <span class="role-badge" id="user-role-badge">viewer</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:10px;">
+          <button type="button" class="btn btn-sm" id="open-password-modal-btn" style="flex:1;">Password</button>
+          <button type="button" class="btn btn-sm btn-danger" id="logout-btn" style="flex:1;">Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <div class="workspace-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="mobile-menu-btn">☰</button>
+          <div>
+            <h1 class="page-heading" id="topbar-title">Security Command Center</h1>
+            <p class="page-sub" id="topbar-subtitle">Real-time multi-domain risk posture across your applications</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="status-pill enc-pill" id="enc-pill" title="Encrypted SQLite Vault Status">
+            <span class="dot"></span> AES-256-GCM
+          </button>
+          <button type="button" class="status-pill llm-pill" id="llm-pill" title="Click to inspect or test Ollama LLM connection">
+            LLM: Checking...
+          </button>
+          <span id="health-pill" class="health-pill"><span class="dot"></span> Checking API...</span>
+          <a href="/docs" target="_blank" class="btn btn-sm">API Docs</a>
+          <button type="button" class="btn btn-primary btn-sm" id="topbar-launch-btn" data-perm="scans:run">+ New Scan</button>
+        </div>
+      </header>
+
+      <main class="container" id="main-content" tabindex="-1">
+        <!-- ONBOARDING CHECKLIST BANNER -->
+        <div id="onboarding-banner" class="onboarding-banner hidden">
+          <div class="flex-between">
+            <div>
+              <span class="tag">Guided Onboarding</span>
+              <h3 style="margin:6px 0 4px;">Welcome to Edama Security, <span id="onboard-user-name"></span>!</h3>
+              <p class="hint" style="margin:0; color:#cbd5e1;">Complete these quick checks to verify your workspace security posture:</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="complete-onboarding-btn">Mark Onboarding Complete</button>
+          </div>
+          <div class="onboarding-steps">
+            <div class="onboard-step done">✓ Account &amp; RBAC role (<strong id="onboard-role"></strong>) verified</div>
+            <div class="onboard-step" id="onboard-step-llm">• Verify Local Ollama LLM connection</div>
+            <div class="onboard-step" id="onboard-step-project">• Review or create a Security Project</div>
+            <div class="onboard-step" id="onboard-step-scan">• Explore Security Graph &amp; Vulnerabilities</div>
+          </div>
+        </div>
+
+        <!-- VIEW 1: COMMAND CENTER DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+          <div class="kpi-grid" id="overview-kpis">
+            <div class="kpi-card">
+              <div class="kpi-label">Protected Projects</div>
+              <div class="kpi-value" id="kpi-projects">0</div>
+              <div class="kpi-foot" id="kpi-projects-foot">Encrypted asset registry</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active Scan Pipelines</div>
+              <div class="kpi-value" id="kpi-active-scans">0</div>
+              <div class="kpi-foot">Concurrent worker containers</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Open Vulnerabilities</div>
+              <div class="kpi-value" id="kpi-open-vulns">0</div>
+              <div class="kpi-foot" id="kpi-crit-high-foot">0 Critical • 0 High</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Peak Threat Score</div>
+              <div class="kpi-value" id="kpi-peak-threat">0 / 100</div>
+              <div class="kpi-foot" id="kpi-reports-foot">0 unified reports</div>
+            </div>
+          </div>
+
+          <!-- EXECUTIVE ANALYTICS ROW (POSTURE GAUGE, SEVERITY DONUT, TREND SPARKLINE) -->
+          <div class="analytics-grid">
+            <div class="card chart-card">
+              <div class="flex-between" style="margin-bottom:10px;">
+                <div>
+                  <h3 class="card-title">Organization Threat Posture</h3>
+                  <div class="hint">Composite posture across latest scans</div>
+                </div>
+                <span class="tag" id="posture-grade-pill">CALCULATING</span>
+              </div>
+              <div id="posture-gauge-widget" class="gauge-widget"></div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="flex-between" style="margin-bottom:10px;">
+                <div>
+                  <h3 class="card-title">Severity Distribution</h3>
+                  <div class="hint">Across all persisted vulnerabilities</div>
+                </div>
+              </div>
+              <div id="severity-donut-widget" class="donut-widget"></div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="flex-between" style="margin-bottom:10px;">
+                <div>
+                  <h3 class="card-title">Domain Coverage &amp; Trend</h3>
+                  <div class="hint">SAST • SCA • IaC • Container • DAST</div>
+                </div>
+              </div>
+              <div id="domain-trend-widget"></div>
+            </div>
+          </div>
+
+          <!-- EXECUTIVE PDF REPORTS CENTER (HOME PAGE) -->
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:10px;">
+              <div>
+                <h2 class="card-title">Executive PDF Reports Center</h2>
+                <p class="card-desc" style="margin-bottom:0;">Select an application, branch, and scan to immediately download Detailed Vulnerability, Industry-Wide Compliance, or Risk Assessment PDF reports.</p>
+              </div>
+              <span class="tag">PDF Suite</span>
+            </div>
+            <div class="filter-bar" style="margin-bottom:12px;">
+              <select id="home-pdf-project" style="min-width:190px;">
+                <option value="ALL">All Applications</option>
+              </select>
+              <select id="home-pdf-branch" style="min-width:150px;">
+                <option value="ALL">All Branches</option>
+              </select>
+              <select id="home-pdf-scan" style="flex:1; min-width:240px;">
+                <option value="">Select completed scan...</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="home-dl-vuln-pdf-btn">1. Detailed Vulnerability Report (PDF)</button>
+              <button type="button" class="btn btn-primary" id="home-dl-comp-pdf-btn">2. Industry Compliance Report (PDF)</button>
+              <button type="button" class="btn btn-primary" id="home-dl-risk-pdf-btn">3. Risk Assessment Report (PDF)</button>
+            </div>
+          </div>
+
+          <!-- RECENT JOBS & COMPLETED REPORTS -->
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:12px;">
+              <div>
+                <h2 class="card-title">Scan Operations &amp; Unified Reports</h2>
+                <p class="card-desc" style="margin-bottom:0;">Monitor active scan pipelines, separate by branch, download PDF reports, and jump into correlated Security Graphs.</p>
+              </div>
+              <div class="filter-bar" style="margin-bottom:0;">
+                <select id="overview-project-filter">
+                  <option value="ALL">All Projects &amp; Unlinked</option>
+                </select>
+                <select id="overview-branch-filter">
+                  <option value="ALL">All Branches</option>
+                </select>
+                <input type="text" id="overview-search" placeholder="Filter by scan ID, branch, or app tag..." style="min-width:210px;" />
+                <button id="refresh-overview-btn" class="btn btn-sm">Refresh</button>
+              </div>
+            </div>
+
+            <h3 class="section-subhead">Dispatched &amp; Recent Scan Pipelines</h3>
+            <div class="table-wrap" style="margin-bottom:20px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Scan ID</th>
+                    <th>App Tag</th>
+                    <th>Branch</th>
+                    <th>Scanners</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-jobs-body"></tbody>
+              </table>
+            </div>
+
+            <h3 class="section-subhead">Completed Security Reports</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Scan ID</th>
+                    <th>App Tag</th>
+                    <th>Branch</th>
+                    <th>Completed</th>
+                    <th>Scanners</th>
+                    <th>Threat Score</th>
+                    <th>Severity (C/H/M/L/I)</th>
+                    <th>Reports &amp; PDFs</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-reports-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: PROJECTS & ASSETS -->
+        <section id="view-projects" class="view">
+          <div id="projects-list-panel" class="card">
+            <div class="flex-between">
+              <div>
+                <h2 class="card-title">Security Projects &amp; Targets</h2>
+                <p class="card-desc" style="margin-bottom:0;">Encrypted project profiles storing repository, container image, and DAST targets.</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="toggle-create-project-btn" class="btn btn-primary" data-perm="projects:write">+ Create Project</button>
+                <button id="refresh-projects-btn" class="btn">Refresh</button>
+              </div>
+            </div>
+
+            <form id="create-project-form" class="target-box enabled hidden" style="margin-top:16px;">
+              <div class="flex-between" style="margin-bottom:12px;">
+                <h3 class="card-title" style="margin:0;">Create New Security Project</h3>
+                <button type="button" id="cancel-create-project-btn" class="btn btn-sm">Cancel</button>
+              </div>
+              <div class="row-3">
+                <div class="form-group">
+                  <label for="proj-name">Project Name *</label>
+                  <input type="text" id="proj-name" placeholder="e.g. Payments Core API" required maxlength="80" />
+                </div>
+                <div class="form-group">
+                  <label for="proj-app-tag">App Tag (optional)</label>
+                  <input type="text" id="proj-app-tag" placeholder="Auto-generated from name" pattern="^[a-zA-Z0-9._-]+$" maxlength="64" />
+                </div>
+                <div class="form-group">
+                  <label for="proj-owner">Owner / Team</label>
+                  <input type="text" id="proj-owner" placeholder="e.g. Platform Security" maxlength="80" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="proj-desc">Description</label>
+                <input type="text" id="proj-desc" placeholder="Brief description of the application or service" maxlength="400" />
+              </div>
+              <div class="row-2">
+                <div class="form-group">
+                  <label for="proj-git-url">Default Git Repository URL</label>
+                  <input type="url" id="proj-git-url" placeholder="https://github.com/org/repo.git" />
+                </div>
+                <div class="form-group">
+                  <label for="proj-git-branch">Default Branch</label>
+                  <input type="text" id="proj-git-branch" value="main" placeholder="main" />
+                </div>
+              </div>
+              <div class="row-2">
+                <div class="form-group">
+                  <label for="proj-docker-image">Default Container Image</label>
+                  <input type="text" id="proj-docker-image" placeholder="e.g. ghcr.io/org/app:latest" />
+                </div>
+                <div class="form-group">
+                  <label for="proj-web-url">Default Web URL (DAST)</label>
+                  <input type="url" id="proj-web-url" placeholder="https://staging.example.com" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Encrypted Project</button>
+              <div id="create-project-feedback"></div>
+            </form>
+
+            <div class="filter-bar" style="margin-top:14px; margin-bottom:4px;">
+              <input type="text" id="proj-global-search" placeholder="Filter projects by name, app tag, or owner..." />
+              <select id="proj-global-branch-filter">
+                <option value="ALL">All Branches</option>
+              </select>
+              <select id="proj-global-scanner-filter">
+                <option value="ALL">All Scanners</option>
+                <option value="SAST">SAST</option>
+                <option value="SCA">SCA</option>
+                <option value="IAC">IaC</option>
+                <option value="CONTAINER">Container</option>
+                <option value="DAST">DAST</option>
+              </select>
+            </div>
+
+            <div id="projects-grid" class="projects-grid"></div>
+          </div>
+
+          <div id="project-detail-panel" class="hidden">
+            <div class="card">
+              <div class="flex-between" style="margin-bottom:14px;">
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" id="back-to-projects-btn" aria-label="Back to all projects">← Back to All Projects</button>
+                  <div>
+                    <h2 class="card-title" id="pd-title" style="margin:0;">Project Detail</h2>
+                    <div class="hint mono" id="pd-meta"></div>
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <label for="pd-active-branch-select" class="sr-only">Filter Project Dashboard by Branch</label>
+                  <select id="pd-active-branch-select" style="width:auto; min-width:170px;" aria-label="Filter project dashboard by branch">
+                    <option value="ALL">All Branches</option>
+                  </select>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;" id="pd-header-actions"></div>
+                </div>
+              </div>
+              <p class="card-desc" id="pd-description" style="margin-bottom:10px;"></p>
+              <div class="pill-list" id="pd-targets-pills" style="margin-bottom:14px;"></div>
+              <div class="kpi-grid" id="pd-kpis"></div>
+            </div>
+
+            <!-- PROJECT VISUAL DASHBOARD: VULNERABILITY DONUT, DOMAIN BARS & RISK POSTURE -->
+            <div class="analytics-grid" id="pd-analytics-row">
+              <div class="card chart-card">
+                <div class="flex-between" style="margin-bottom:10px;">
+                  <div>
+                    <h3 class="card-title">Vulnerability Severity Breakdown</h3>
+                    <div class="hint" id="pd-donut-sub">Across selected branch</div>
+                  </div>
+                  <span class="pd-branch-pill" id="pd-selected-branch-pill">ALL BRANCHES</span>
+                </div>
+                <div id="pd-vuln-donut-widget" class="donut-widget"></div>
+              </div>
+
+              <div class="card chart-card">
+                <div class="flex-between" style="margin-bottom:10px;">
+                  <div>
+                    <h3 class="card-title">Scanner Domain Coverage</h3>
+                    <div class="hint">SAST • SCA • IaC • Container • DAST</div>
+                  </div>
+                </div>
+                <div id="pd-domain-bars-widget"></div>
+              </div>
+
+              <div class="card chart-card">
+                <div class="flex-between" style="margin-bottom:10px;">
+                  <div>
+                    <h3 class="card-title">Risk Governance &amp; PDFs</h3>
+                    <div class="hint">Global-standards risk posture &amp; exports</div>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-primary" id="pd-open-risk-btn">Open Risk Dossier</button>
+                </div>
+                <div id="pd-risk-summary"></div>
+              </div>
+            </div>
+
+            <!-- BRANCH COMPARISON MATRIX -->
+            <div class="card">
+              <div class="flex-between" style="margin-bottom:10px;">
+                <div>
+                  <h3 class="card-title">Branch Security Matrix</h3>
+                  <p class="card-desc" style="margin-bottom:0;">Compare vulnerability counts and threat scores per branch. Click any branch row to filter this project dashboard.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Branch</th>
+                      <th>Scans</th>
+                      <th>Latest Scan</th>
+                      <th>Threat Score</th>
+                      <th>Critical</th>
+                      <th>High</th>
+                      <th>Medium</th>
+                      <th>Low</th>
+                      <th>Total Vulns</th>
+                      <th>Open</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pd-branch-matrix-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- CORRELATED VULNERABILITIES <-> ZERO-DAY THREAT INTEL -->
+            <div class="card">
+              <div class="flex-between" style="margin-bottom:10px;">
+                <div>
+                  <h3 class="card-title">Correlated Vulnerabilities ↔ Zero-Day Threat Intel</h3>
+                  <p class="card-desc" style="margin-bottom:0;">Live internet CVEs, CISA KEVs, and OSV advisories directly correlated to vulnerabilities discovered in this project.</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-primary" id="pd-sync-intel-btn" data-perm="threat_intel:sync">Sync &amp; Correlate Intel</button>
+                  <button type="button" class="btn btn-sm" id="pd-open-intel-btn">Open Threat Intel Hub</button>
+                </div>
+              </div>
+              <div id="pd-correlated-intel-panel"></div>
+              <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+                <strong style="font-size:12.5px;">Recurring Cron Schedules</strong>
+                <div class="pill-list" id="pd-schedules-list" style="margin-top:6px;"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="flex-between" style="margin-bottom:12px;">
+                <div>
+                  <h3 class="card-title">Project Branches &amp; Scan History</h3>
+                  <p class="card-desc" style="margin-bottom:0;">Filter scans by Git branch, scanner domain, or search ID, and download Vulnerability, Compliance, or Risk PDF reports.</p>
+                </div>
+                <div class="filter-bar" style="margin-bottom:0;">
+                  <select id="pd-branch-filter" style="min-width:150px;">
+                    <option value="ALL">All Branches</option>
+                  </select>
+                  <select id="pd-scanner-filter" style="min-width:140px;">
+                    <option value="ALL">All Scanners</option>
+                    <option value="SAST">SAST</option>
+                    <option value="SCA">SCA</option>
+                    <option value="IAC">IaC</option>
+                    <option value="CONTAINER">Container</option>
+                    <option value="DAST">DAST</option>
+                  </select>
+                  <input type="text" id="pd-scan-search" placeholder="Search scan ID..." style="min-width:180px;" />
+                </div>
+              </div>
+              <div class="table-wrap" style="margin-bottom:16px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Scan ID</th>
+                      <th>Branch</th>
+                      <th>Completed</th>
+                      <th>Scanners</th>
+                      <th>Threat Score</th>
+                      <th>Severity (C/H/M/L/I)</th>
+                      <th>Reports &amp; PDFs</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pd-scans-body"></tbody>
+                </table>
+              </div>
+
+              <h4 class="section-subhead">Active / Dispatched Pipelines</h4>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Scan ID</th>
+                      <th>Branch</th>
+                      <th>Scanners</th>
+                      <th>Submitted</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pd-jobs-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- VULNERABILITIES REDIRECTION HUB (WITH QUICK TAG FILTERS) -->
+            <div class="card" id="pd-vuln-redirect-card">
+              <div class="flex-between" style="margin-bottom:12px;">
+                <div>
+                  <h3 class="card-title">Project Vulnerabilities &amp; Triage Explorer</h3>
+                  <p class="card-desc" style="margin-bottom:0;">Select any severity, security domain, or triage status tag below to open the filtered vulnerabilities for this project in the Vulnerabilities section.</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="pd-open-all-vulns-btn">Open All Project Vulnerabilities →</button>
+              </div>
+              <div id="pd-vuln-tags-hub"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: GLOBAL VULNERABILITIES EXPLORER & TRIAGE -->
+        <section id="view-vulnerabilities" class="view">
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:14px;">
+              <div>
+                <h2 class="card-title">Vulnerabilities Explorer &amp; Triage</h2>
+                <p class="card-desc" style="margin-bottom:0;">Cross-project encrypted vulnerability registry with status workflow and remediation evidence.</p>
+              </div>
+              <button type="button" class="btn btn-sm" id="refresh-vulns-btn">Refresh</button>
+            </div>
+
+            <div class="vuln-summary-strip" id="vuln-summary-strip"></div>
+
+            <div class="filter-bar">
+              <input type="text" id="vuln-search" placeholder="Search CVE, CWE, rule ID, package, file, or title..." />
+              <select id="vuln-severity-filter">
+                <option value="ALL">All Severities</option>
+                <option value="CRITICAL">Critical</option>
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="LOW">Low</option>
+                <option value="INFO">Info</option>
+              </select>
+              <select id="vuln-domain-filter">
+                <option value="ALL">All Domains</option>
+                <option value="SAST">SAST</option>
+                <option value="SCA">SCA</option>
+                <option value="IAC">IaC</option>
+                <option value="CONTAINER">Container</option>
+                <option value="DAST">DAST</option>
+              </select>
+              <select id="vuln-status-filter">
+                <option value="ALL">All Triage Statuses</option>
+                <option value="OPEN">Open</option>
+                <option value="IN_REVIEW">In Review</option>
+                <option value="MITIGATED">Mitigated</option>
+                <option value="ACCEPTED_RISK">Accepted Risk</option>
+                <option value="FALSE_POSITIVE">False Positive</option>
+              </select>
+              <select id="vuln-app-filter">
+                <option value="ALL">All Apps</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Severity</th>
+                    <th>Domain</th>
+                    <th>Finding &amp; Rule</th>
+                    <th>Project / App</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="vulns-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: SECURITY GRAPH & DETAILED REPORTS -->
+        <section id="view-reports" class="view">
+          <div class="reports-layout">
+            <aside class="card">
+              <div class="flex-between" style="margin-bottom: 12px;">
+                <h2 class="card-title" style="margin:0;">Scan Reports</h2>
+                <button id="refresh-reports-btn" class="btn btn-sm">Refresh</button>
+              </div>
+              <div class="form-group">
+                <input type="text" id="report-search" placeholder="Filter reports by app or scan ID..." />
+              </div>
+              <div id="reports-list"></div>
+            </aside>
+
+            <div id="report-detail-container">
+              <div class="card">
+                <h2 class="card-title">Select a Report</h2>
+                <p class="card-desc">Choose a completed scan report from the list on the left to inspect its correlated Security Graph, Threat Score, AI analysis, and detailed findings.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3B: GLOBAL-STANDARDS RISK REGISTER & PER-PAGE DOSSIER -->
+        <section id="view-risks" class="view">
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:14px;">
+              <div>
+                <h2 class="card-title">Global-Standards Risk Register &amp; Governance Dossier</h2>
+                <p class="card-desc" style="margin-bottom:0;">Automatically updated after every scan &amp; triage. Mapped to NIST SP 800-30 / CSF 2.0, ISO/IEC 27001:2022, ISO 31000, CVSS v3.1, STRIDE, MITRE ATT&amp;CK, OWASP &amp; PCI-DSS — ready for Risk Team sign-off.</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <select id="risk-scan-select" style="min-width:240px;">
+                  <option value="">Select scan / application...</option>
+                </select>
+                <button type="button" class="btn btn-sm" id="recalc-risk-btn">Recalculate</button>
+                <button type="button" class="btn btn-sm btn-primary" id="export-risk-pdf-btn">Risk Report (PDF)</button>
+                <button type="button" class="btn btn-sm" id="export-risk-html-btn">HTML Dossier</button>
+                <button type="button" class="btn btn-sm" id="export-risk-md-btn">Markdown</button>
+                <button type="button" class="btn btn-sm" id="export-risk-csv-btn">CSV Register</button>
+                <button type="button" class="btn btn-sm" id="export-risk-json-btn">JSON</button>
+              </div>
+            </div>
+
+            <div class="kpi-grid" id="risk-kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Inherent Risk Score</div>
+                <div class="kpi-value" id="risk-kpi-inherent">0 / 100</div>
+                <div class="kpi-foot" id="risk-kpi-inherent-lvl">MINIMAL</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Residual Risk Score</div>
+                <div class="kpi-value" id="risk-kpi-residual">0 / 100</div>
+                <div class="kpi-foot" id="risk-kpi-residual-lvl">After triage &amp; mitigations</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Pages / Surfaces Assessed</div>
+                <div class="kpi-value" id="risk-kpi-pages">0</div>
+                <div class="kpi-foot" id="risk-kpi-pages-foot">0 Critical / High surfaces</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Risk Team Sign-Off</div>
+                <div class="kpi-value" id="risk-kpi-review" style="font-size:18px;">PENDING_REVIEW</div>
+                <div class="kpi-foot" id="risk-kpi-review-foot">Awaiting Risk Team review</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row-2" style="align-items:start;">
+            <div class="card">
+              <div class="flex-between" style="margin-bottom:10px;">
+                <div>
+                  <h3 class="card-title">NIST SP 800-30 5×5 Risk Matrix</h3>
+                  <div class="hint">Likelihood (1–5) × Impact (1–5) distribution across pages &amp; assets</div>
+                </div>
+                <span class="tag" id="risk-sla-pill">SLA: Monitor</span>
+              </div>
+              <div id="risk-matrix-widget"></div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Global Standards Compliance Posture</h3>
+              <div class="hint" style="margin-bottom:10px;">Automated control impact mapping for Risk &amp; GRC audit review</div>
+              <div id="risk-standards-widget"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:12px;">
+              <div>
+                <h3 class="card-title">Per-Page &amp; Per-Asset Detailed Risk Register</h3>
+                <p class="card-desc" style="margin-bottom:0;">Every web endpoint/page, source module, IaC template, container, and dependency manifest scored with STRIDE, MITRE ATT&amp;CK, and global controls.</p>
+              </div>
+              <div class="filter-bar" style="margin-bottom:0;">
+                <input type="text" id="risk-page-search" placeholder="Filter by page, URL, file, threat, or standard..." style="min-width:220px;" />
+                <select id="risk-domain-filter">
+                  <option value="ALL">All Surfaces</option>
+                  <option value="DAST">Web Pages (DAST)</option>
+                  <option value="SAST">Code Modules (SAST)</option>
+                  <option value="IAC">Infra Configs (IaC)</option>
+                  <option value="CONTAINER">Containers</option>
+                  <option value="SCA">Dependencies (SCA)</option>
+                </select>
+                <select id="risk-level-filter">
+                  <option value="ALL">All Risk Levels</option>
+                  <option value="CRITICAL">Critical</option>
+                  <option value="HIGH">High</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="LOW">Low</option>
+                  <option value="MINIMAL">Minimal</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Risk ID</th>
+                    <th>Page / Asset Surface</th>
+                    <th>Domain</th>
+                    <th>Threats (STRIDE &amp; MITRE)</th>
+                    <th>Global Standards</th>
+                    <th>5×5 (L×I)</th>
+                    <th>Inherent → Residual</th>
+                    <th>Findings</th>
+                    <th>Treatment &amp; SLA</th>
+                  </tr>
+                </thead>
+                <tbody id="risk-pages-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="risk-review-card">
+            <div class="flex-between" style="margin-bottom:10px;">
+              <div>
+                <h3 class="card-title">Risk Team Review &amp; Governance Sign-Off</h3>
+                <p class="card-desc" style="margin-bottom:0;">Eliminates manual risk spreadsheets — review this dossier, set treatment decision, and record formal sign-off.</p>
+              </div>
+              <span class="tag" id="risk-reviewer-meta">Not yet reviewed</span>
+            </div>
+            <form id="risk-review-form">
+              <div class="row-3">
+                <div class="form-group">
+                  <label for="risk-rev-status">Review Status</label>
+                  <select id="risk-rev-status">
+                    <option value="PENDING_REVIEW">PENDING_REVIEW</option>
+                    <option value="IN_REVIEW">IN_REVIEW</option>
+                    <option value="APPROVED">APPROVED (Sign-Off)</option>
+                    <option value="MITIGATION_REQUIRED">MITIGATION_REQUIRED</option>
+                    <option value="ACCEPTED">ACCEPTED (Risk Accepted)</option>
+                    <option value="REJECTED">REJECTED (Block Release)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="risk-rev-treatment">ISO 31000 Treatment Decision</label>
+                  <select id="risk-rev-treatment">
+                    <option value="REMEDIATE_IMMEDIATELY">REMEDIATE_IMMEDIATELY</option>
+                    <option value="MITIGATE">MITIGATE</option>
+                    <option value="TRANSFER_OR_ACCEPT">TRANSFER_OR_ACCEPT</option>
+                    <option value="ACCEPT_OR_SCHEDULE">ACCEPT_OR_SCHEDULE</option>
+                    <option value="AVOID">AVOID</option>
+                    <option value="MONITOR">MONITOR</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="risk-rev-sla-date">Target SLA Date</label>
+                  <input type="date" id="risk-rev-sla-date" />
+                </div>
+              </div>
+              <div class="row-2">
+                <div class="form-group">
+                  <label for="risk-rev-owner">Business / App Risk Owner</label>
+                  <input type="text" id="risk-rev-owner" placeholder="e.g. VP Engineering / Payments Risk Committee" maxlength="120" />
+                </div>
+                <div class="form-group">
+                  <label for="risk-rev-notes">Risk Team Review Notes &amp; Conditions</label>
+                  <input type="text" id="risk-rev-notes" placeholder="Document compensating controls, exceptions, or release sign-off conditions..." maxlength="1000" />
+                </div>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center;">
+                <button type="submit" class="btn btn-primary" data-perm="risk:review">Save Risk Team Sign-Off</button>
+                <span class="hint" id="risk-review-feedback"></span>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- VIEW 3C: LIVE ZERO-DAY THREAT INTELLIGENCE & SCAN CORRELATION -->
+        <section id="view-threat-intel" class="view">
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:14px;">
+              <div>
+                <h2 class="card-title">Zero-Day &amp; Internet Threat Intelligence Correlation</h2>
+                <p class="card-desc" style="margin-bottom:0;">Queries live internet vulnerability feeds (CISA KEV, NVD Recent CVEs, OSV.dev Package Advisories, FIRST EPSS) and maps emerging threats directly against your scan results.</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="btn btn-primary" id="sync-intel-btn" data-perm="threat_intel:sync">Sync Live Internet Feeds</button>
+                <button type="button" class="btn" id="recorrelate-intel-btn">Re-Correlate Scans</button>
+              </div>
+            </div>
+
+            <div class="target-box enabled" style="margin-bottom:14px; padding:10px 14px;">
+              <div class="flex-between">
+                <div>
+                  <strong style="font-size:13px;">Download Threat Intelligence Packages</strong>
+                  <div class="hint">Export matched threats for your scanned applications OR the complete internet zero-day feed.</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-primary" id="dl-app-intel-csv-btn">App Intel (CSV)</button>
+                  <button type="button" class="btn btn-sm btn-primary" id="dl-app-intel-pdf-btn">App Intel (PDF)</button>
+                  <button type="button" class="btn btn-sm" id="dl-app-intel-json-btn">App Intel (JSON)</button>
+                  <button type="button" class="btn btn-sm" id="dl-all-intel-csv-btn">All Internet Threats (CSV)</button>
+                  <button type="button" class="btn btn-sm" id="dl-all-intel-pdf-btn">All Internet Threats (PDF)</button>
+                  <button type="button" class="btn btn-sm" id="dl-all-intel-json-btn">All Internet Threats (JSON)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Internet Advisories</div>
+                <div class="kpi-value" id="intel-kpi-total">0</div>
+                <div class="kpi-foot" id="intel-kpi-sync-foot">Click Sync Live Feeds</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">CISA KEV (Exploited)</div>
+                <div class="kpi-value" id="intel-kpi-kev">0</div>
+                <div class="kpi-foot">Active exploitation in the wild</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Zero-Day / Emerging</div>
+                <div class="kpi-value" id="intel-kpi-zd">0</div>
+                <div class="kpi-foot">Recent high-severity / unpatched</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Matched to Your Scans</div>
+                <div class="kpi-value" id="intel-kpi-matched" style="color:var(--critical);">0</div>
+                <div class="kpi-foot" id="intel-kpi-apps-foot">0 applications impacted</div>
+              </div>
+            </div>
+
+            <div id="intel-sync-status-bar" class="hint" style="margin-bottom:12px;"></div>
+
+            <form id="intel-live-query-form" class="filter-bar">
+              <input type="text" id="intel-query-input" placeholder="Live query any CVE (e.g. CVE-2024-3094), package (openssl, requests), or zero-day keyword across internet &amp; your scans..." />
+              <button type="submit" class="btn btn-primary" id="intel-live-query-btn">Query Internet &amp; Scans</button>
+              <select id="intel-severity-filter">
+                <option value="ALL">All Severities</option>
+                <option value="CRITICAL">Critical</option>
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="LOW">Low</option>
+              </select>
+              <label class="sub-toggle" style="margin:0;">
+                <input type="checkbox" id="intel-matched-only" />
+                <span>Matched to Scans Only</span>
+              </label>
+              <label class="sub-toggle" style="margin:0;">
+                <input type="checkbox" id="intel-kev-only" />
+                <span>CISA KEV Only</span>
+              </label>
+              <label class="sub-toggle" style="margin:0;">
+                <input type="checkbox" id="intel-zd-only" />
+                <span>Zero-Day Candidates</span>
+              </label>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:10px;">
+              <div>
+                <h3 class="card-title">Application Exposure Correlation (Matched to Your Scan Results)</h3>
+                <p class="card-desc" style="margin-bottom:0;">Internet zero-days, CISA KEVs, and live OSV package advisories mapped to your scanned projects, packages, and findings.</p>
+              </div>
+              <span class="tag" id="intel-matches-count-pill">0 matches</span>
+            </div>
+            <div id="intel-app-matches-container"></div>
+          </div>
+
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:10px;">
+              <div>
+                <h3 class="card-title">Live Internet Zero-Day &amp; Emerging Vulnerability Feed</h3>
+                <p class="card-desc" style="margin-bottom:0;">Click any advisory to inspect full CVE/KEV/EPSS metadata, affected packages, and scan correlation evidence.</p>
+              </div>
+              <span class="hint" id="intel-feed-count-label"></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>CVE / Advisory</th>
+                    <th>Sources &amp; Flags</th>
+                    <th>Severity / CVSS / EPSS</th>
+                    <th>Vendor / Product</th>
+                    <th>Published</th>
+                    <th>Scan Correlation</th>
+                  </tr>
+                </thead>
+                <tbody id="intel-feed-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: LAUNCH SCAN -->
+        <section id="view-launch" class="view">
+          <div class="launch-grid">
+            <div>
+              <form id="scan-form" class="card" novalidate>
+                <h2 class="card-title">Configure &amp; Launch Security Scan</h2>
+                <p class="card-desc">Select an existing project or specify an application identifier, then configure targets to run concurrent scanner agents.</p>
+
+                <div class="row-2">
+                  <div class="form-group">
+                    <label for="scan-project-select">Link to Project (Optional)</label>
+                    <select id="scan-project-select">
+                      <option value="">-- Custom / Unlinked Scan --</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="app-tag">Application Identifier (app_tag) *</label>
+                    <input type="text" id="app-tag" name="app_tag" placeholder="e.g. billing-service-prod" pattern="^[a-zA-Z0-9._-]+$" maxlength="64" required />
+                  </div>
+                </div>
+
+                <!-- GIT REPOSITORY TARGET -->
+                <div class="target-box enabled" id="box-git">
+                  <div class="target-header" data-toggle="enable-git">
+                    <span class="target-toggle">
+                      <input type="checkbox" id="enable-git" checked />
+                      <span>Git Repository</span>
+                    </span>
+                    <span class="tag">SAST • SCA • Secrets • IaC</span>
+                  </div>
+                  <div class="target-body" id="body-git">
+                    <div class="row-2">
+                      <div class="form-group">
+                        <label for="git-url">Repository HTTPS URL *</label>
+                        <input type="url" id="git-url" placeholder="https://github.com/org/repo.git" />
+                      </div>
+                      <div class="form-group">
+                        <label for="git-branch">Branch</label>
+                        <input type="text" id="git-branch" value="main" placeholder="main" />
+                      </div>
+                    </div>
+                    <label class="sub-toggle">
+                      <input type="checkbox" id="enable-git-auth" />
+                      <span>Private repository credentials (optional)</span>
+                    </label>
+                    <div id="git-auth-fields" class="row-2 hidden">
+                      <div class="form-group">
+                        <label for="git-username">Git Username</label>
+                        <input type="text" id="git-username" placeholder="oauth2 or username" autocomplete="off" />
+                      </div>
+                      <div class="form-group">
+                        <label for="git-token">Personal Access Token</label>
+                        <input type="password" id="git-token" placeholder="ghp_..." autocomplete="new-password" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- CONTAINER IMAGE TARGET -->
+                <div class="target-box" id="box-docker">
+                  <div class="target-header" data-toggle="enable-docker">
+                    <span class="target-toggle">
+                      <input type="checkbox" id="enable-docker" />
+                      <span>Container Image</span>
+                    </span>
+                    <span class="tag">Trivy Image CVE &amp; OS Scan</span>
+                  </div>
+                  <div class="target-body hidden" id="body-docker">
+                    <div class="form-group">
+                      <label for="docker-image">Image Reference *</label>
+                      <input type="text" id="docker-image" placeholder="e.g. nginx:alpine or ghcr.io/org/app:1.0" />
+                    </div>
+                    <label class="sub-toggle">
+                      <input type="checkbox" id="enable-docker-auth" />
+                      <span>Private registry authentication (optional)</span>
+                    </label>
+                    <div id="docker-auth-fields" class="hidden">
+                      <div class="form-group">
+                        <label for="docker-registry">Registry URL</label>
+                        <input type="text" id="docker-registry" placeholder="https://ghcr.io" />
+                      </div>
+                      <div class="row-2">
+                        <div class="form-group">
+                          <label for="docker-username">Registry Username</label>
+                          <input type="text" id="docker-username" autocomplete="off" />
+                        </div>
+                        <div class="form-group">
+                          <label for="docker-password">Registry Password / Token</label>
+                          <input type="password" id="docker-password" autocomplete="new-password" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- WEB URL TARGET -->
+                <div class="target-box" id="box-dast">
+                  <div class="target-header" data-toggle="enable-dast">
+                    <span class="target-toggle">
+                      <input type="checkbox" id="enable-dast" />
+                      <span>Live Web Application URL</span>
+                    </span>
+                    <span class="tag">OWASP ZAP DAST</span>
+                  </div>
+                  <div class="target-body hidden" id="body-dast">
+                    <div class="form-group">
+                      <label for="web-url">Target Web URL *</label>
+                      <input type="url" id="web-url" placeholder="https://staging.example.com" />
+                      <div class="hint">For apps running on your Docker host, use http://host.docker.internal:PORT.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- RECURRENT CRON SCHEDULE -->
+                <div class="target-box" id="box-cron" data-perm="schedules:write">
+                  <div class="target-header" data-toggle="enable-cron">
+                    <span class="target-toggle">
+                      <input type="checkbox" id="enable-cron" />
+                      <span>Recurrent Schedule (Optional)</span>
+                    </span>
+                    <span class="tag tag-muted">Persistent Cron</span>
+                  </div>
+                  <div class="target-body hidden" id="body-cron">
+                    <div class="row-2">
+                      <div class="form-group">
+                        <label for="cron-preset">Schedule Preset</label>
+                        <select id="cron-preset">
+                          <option value="0 2 * * *">Daily at 02:00 UTC</option>
+                          <option value="0 */6 * * *">Every 6 hours</option>
+                          <option value="0 2 * * 0">Weekly (Sunday 02:00 UTC)</option>
+                          <option value="custom">Custom 5-field cron</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label for="cron-expression">Cron Expression (UTC)</label>
+                        <input type="text" id="cron-expression" value="0 2 * * *" placeholder="0 2 * * *" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" id="submit-btn" class="btn btn-primary btn-block">Launch Security Scan</button>
+                <div id="form-feedback"></div>
+              </form>
+            </div>
+
+            <div>
+              <div class="card">
+                <h2 class="card-title">Dynamic Agent Execution Plan</h2>
+                <p class="card-desc">Agents and containerized scanners activated by your current target configuration:</p>
+                <div id="execution-preview"></div>
+              </div>
+
+              <div id="live-tracker-card" class="card hidden">
+                <div class="flex-between">
+                  <h2 class="card-title">Active Scan Tracker</h2>
+                  <span id="live-state-badge" class="tag">RUNNING</span>
+                </div>
+                <p class="card-desc" id="live-scan-meta"></p>
+                <div id="live-scan-details"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: SCHEDULES -->
+        <section id="view-schedules" class="view">
+          <div class="card">
+            <div class="flex-between" style="margin-bottom: 12px;">
+              <div>
+                <h2 class="card-title">Recurring Cron Schedules</h2>
+                <p class="card-desc" style="margin-bottom:0;">Encrypted persistent scan schedules restored automatically across restarts.</p>
+              </div>
+              <button id="refresh-schedules-btn" class="btn btn-sm">Refresh Schedules</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Job ID</th>
+                    <th>App Tag</th>
+                    <th>Cron Expression</th>
+                    <th>Next Run Time</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="schedules-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: APPLICATION & SECURITY SCAN LOGS -->
+        <section id="view-logs" class="view">
+          <div class="card">
+            <div class="flex-between" style="margin-bottom: 14px;">
+              <div>
+                <h2 class="card-title">Application &amp; Security Scan Logs</h2>
+                <p class="card-desc" style="margin-bottom:0;">Encrypted audit trail for authentication, RBAC, LLM telemetry, and full scanner container output.</p>
+              </div>
+              <div class="sub-tabs">
+                <button type="button" class="sub-tab active" data-log-tab="scan-logs">Security Scan Logs</button>
+                <button type="button" class="sub-tab" data-log-tab="app-logs">Application &amp; Audit Logs</button>
+              </div>
+            </div>
+
+            <!-- SCAN LOGS PANEL -->
+            <div id="panel-scan-logs">
+              <div class="logs-split">
+                <div class="logs-sidebar">
+                  <div class="flex-between" style="margin-bottom:8px;">
+                    <strong style="font-size:13px;">Scans with Recorded Logs</strong>
+                    <button type="button" class="btn btn-sm" id="refresh-scan-logs-btn">Refresh</button>
+                  </div>
+                  <div id="scan-logs-summary-list"></div>
+                </div>
+                <div class="logs-viewer-wrap">
+                  <div class="flex-between" style="margin-bottom:10px;">
+                    <div>
+                      <strong id="selected-scan-log-title">Select a scan to inspect logs</strong>
+                      <div class="hint" id="selected-scan-log-meta"></div>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                      <select id="scan-log-domain-filter" style="width:auto; padding:5px 10px; font-size:12px;">
+                        <option value="ALL">All Stages &amp; Domains</option>
+                        <option value="SAST">SAST</option>
+                        <option value="SCA">SCA</option>
+                        <option value="IAC">IaC</option>
+                        <option value="CONTAINER">Container</option>
+                        <option value="DAST">DAST</option>
+                      </select>
+                      <a id="download-scan-log-btn" class="btn btn-sm hidden" href="#">Download .log</a>
+                    </div>
+                  </div>
+                  <div id="scan-log-entries" class="terminal-log-box">
+                    <div class="hint">Select a scan on the left to inspect pipeline stages and container logs.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- APPLICATION LOGS PANEL -->
+            <div id="panel-app-logs" class="hidden">
+              <div class="filter-bar">
+                <input type="text" id="app-log-search" placeholder="Search event, user, or message..." />
+                <select id="app-log-level">
+                  <option value="ALL">All Levels</option>
+                  <option value="INFO">INFO</option>
+                  <option value="WARNING">WARNING</option>
+                  <option value="ERROR">ERROR</option>
+                </select>
+                <select id="app-log-service">
+                  <option value="ALL">All Services</option>
+                  <option value="auth">Auth</option>
+                  <option value="rbac">RBAC</option>
+                  <option value="api">API</option>
+                  <option value="projects">Projects</option>
+                  <option value="triage">Triage</option>
+                  <option value="llm">LLM</option>
+                  <option value="reporting">Reporting</option>
+                  <option value="scheduler">Scheduler</option>
+                </select>
+                <button type="button" class="btn btn-sm" id="refresh-app-logs-btn">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Timestamp (UTC)</th>
+                      <th>Level</th>
+                      <th>Service</th>
+                      <th>Event</th>
+                      <th>Actor</th>
+                      <th>Message</th>
+                    </tr>
+                  </thead>
+                  <tbody id="app-logs-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 8: TEAM, RBAC ONBOARDING & SYSTEM SETTINGS -->
+        <section id="view-access" class="view">
+          <div class="row-2" style="align-items:start;">
+            <!-- ENCRYPTED VAULT & OLLAMA LLM SETTINGS -->
+            <div class="card">
+              <div class="flex-between" style="margin-bottom:10px;">
+                <div>
+                  <h2 class="card-title">Local Ollama / LLM Connection</h2>
+                  <p class="card-desc" style="margin-bottom:0;">Verify local Ollama reachability and choose an installed model.</p>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" id="test-llm-btn">Test Connection</button>
+              </div>
+              <div id="llm-status-box" class="target-box" style="margin-top:10px;"></div>
+
+              <form id="llm-config-form" class="hidden" style="margin-top:12px;">
+                <div class="row-2">
+                  <div class="form-group">
+                    <label for="llm-cfg-base-url">LLM Base URL</label>
+                    <input type="text" id="llm-cfg-base-url" placeholder="http://127.0.0.1:11434/v1" />
+                  </div>
+                  <div class="form-group">
+                    <label for="llm-cfg-model">Model</label>
+                    <input type="text" id="llm-cfg-model" list="ollama-models-datalist" placeholder="qwen2.5:0.5b" />
+                    <datalist id="ollama-models-datalist"></datalist>
+                  </div>
+                </div>
+                <div class="row-2">
+                  <div class="form-group">
+                    <label for="llm-cfg-num-ctx">Context Window (num_ctx)</label>
+                    <input type="number" id="llm-cfg-num-ctx" value="4096" min="512" max="32768" />
+                  </div>
+                  <div class="form-group">
+                    <label for="llm-cfg-timeout">Timeout (seconds)</label>
+                    <input type="number" id="llm-cfg-timeout" value="180" min="10" max="600" />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Save Encrypted LLM Settings</button>
+                <div id="llm-cfg-feedback"></div>
+              </form>
+            </div>
+
+            <!-- ENCRYPTED DATABASE STATUS -->
+            <div class="card">
+              <h2 class="card-title">Encrypted Security Database</h2>
+              <p class="card-desc">All projects, vulnerabilities, unified reports, schedules &amp; logs are encrypted with AES-256-GCM.</p>
+              <div id="db-security-stats"></div>
+            </div>
+          </div>
+
+          <!-- RBAC ROLES MATRIX -->
+          <div class="card">
+            <h2 class="card-title">RBAC Role Matrix</h2>
+            <p class="card-desc">Principle of least privilege across Admin, Security Engineer, Developer, and Viewer roles.</p>
+            <div id="rbac-roles-grid" class="roles-grid"></div>
+          </div>
+
+          <!-- ADMIN-ONLY USER & ONBOARDING INVITE MANAGEMENT -->
+          <div id="admin-rbac-panel" class="hidden">
+            <div class="row-2" style="align-items:start;">
+              <div class="card">
+                <h3 class="card-title">Onboard User Directly</h3>
+                <form id="admin-create-user-form">
+                  <div class="row-2">
+                    <div class="form-group">
+                      <label for="new-user-fullname">Full Name *</label>
+                      <input type="text" id="new-user-fullname" required minlength="2" />
+                    </div>
+                    <div class="form-group">
+                      <label for="new-user-username">Username *</label>
+                      <input type="text" id="new-user-username" required pattern="^[a-zA-Z0-9._-]+$" minlength="3" />
+                    </div>
+                  </div>
+                  <div class="row-2">
+                    <div class="form-group">
+                      <label for="new-user-email">Email *</label>
+                      <input type="email" id="new-user-email" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="new-user-role">Role *</label>
+                      <select id="new-user-role">
+                        <option value="developer">developer</option>
+                        <option value="security_engineer">security_engineer</option>
+                        <option value="viewer">viewer</option>
+                        <option value="admin">admin</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="row-2">
+                    <div class="form-group">
+                      <label for="new-user-password">Temporary Password *</label>
+                      <input type="password" id="new-user-password" required minlength="8" autocomplete="new-password" />
+                    </div>
+                    <div class="form-group">
+                      <label for="new-user-projects">Project Scope (app_tags, comma-separated; empty=all)</label>
+                      <input type="text" id="new-user-projects" placeholder="e.g. checking, billing-api" />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm">Create User</button>
+                  <div id="admin-create-user-feedback"></div>
+                </form>
+              </div>
+
+              <div class="card">
+                <h3 class="card-title">Generate Onboarding Invite Token</h3>
+                <form id="admin-create-invite-form">
+                  <div class="row-2">
+                    <div class="form-group">
+                      <label for="inv-email">Invitee Email *</label>
+                      <input type="email" id="inv-email" placeholder="engineer@company.com" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="inv-role">Assigned Role *</label>
+                      <select id="inv-role">
+                        <option value="security_engineer">security_engineer</option>
+                        <option value="developer">developer</option>
+                        <option value="viewer">viewer</option>
+                        <option value="admin">admin</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="inv-projects">Project Scope (comma-separated app_tags, optional)</label>
+                    <input type="text" id="inv-projects" placeholder="Leave empty for all projects" />
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm">Generate Invite Token</button>
+                  <div id="admin-invite-result"></div>
+                </form>
+                <div class="table-wrap" style="margin-top:12px;">
+                  <table>
+                    <thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="invites-table-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="flex-between" style="margin-bottom:10px;">
+                <h3 class="card-title" style="margin:0;">Active Team Directory</h3>
+                <button type="button" class="btn btn-sm" id="refresh-users-btn">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>User</th>
+                      <th>Email</th>
+                      <th>Role</th>
+                      <th>Project Scope</th>
+                      <th>Status</th>
+                      <th>Last Login</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ENTERPRISE GOVERNANCE, LEGAL & ACCESSIBILITY FOOTER -->
+      <footer class="app-footer" role="contentinfo">
+        <div>
+          <strong>Edama Security Platform</strong> • AES-256-GCM Encrypted • WCAG 2.1 AA Accessible • Original Vector Assets © Edama Security Contributors
+        </div>
+        <div class="footer-links">
+          <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="privacy">Privacy Policy</button>
+          <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="terms">Terms &amp; Conditions</button>
+          <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="cookies">Cookie Policy</button>
+          <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="refund">Refund &amp; SLA Policy</button>
+          <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="third_party">Third-Party &amp; Copyright</button>
+          <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="legal_risks">Local Laws &amp; Legal Risks</button>
+          <button type="button" class="footer-link-btn" id="open-cookie-prefs-btn">Cookie Preferences</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- COOKIE CONSENT BANNER (PRIVACY-FIRST) -->
+  <div id="cookie-banner" class="cookie-banner hidden" role="region" aria-label="Cookie and Privacy Consent">
+    <div style="flex:1; min-width:260px;">
+      <strong style="font-size:13.5px;">Cookie &amp; Privacy Notice</strong>
+      <div class="hint" style="margin-top:2px; color:var(--text-muted);">
+        Edama Security uses one strictly necessary <code>HttpOnly</code> session cookie for authentication. Optional anonymized usage analytics is off by default and has zero third-party ad trackers.
+        <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="cookies" style="margin-left:6px;">Read Cookie Policy</button>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-sm" id="cookie-essential-btn">Essential Cookies Only</button>
+      <button type="button" class="btn btn-sm btn-primary" id="cookie-accept-all-btn">Accept All &amp; Analytics</button>
+    </div>
+  </div>
+
+  <!-- LEGAL, PRIVACY & COOKIE PREFERENCES MODAL -->
+  <div id="legal-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <div class="modal-card" style="max-width:780px; max-height:88vh; display:flex; flex-direction:column;">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <h3 class="card-title" id="legal-modal-title" style="margin:0;">Legal, Privacy &amp; Governance Policies</h3>
+        <button type="button" class="btn btn-sm" id="close-legal-modal-btn" aria-label="Close legal dialog">✕ Close</button>
+      </div>
+      <div class="sub-tabs" id="legal-doc-tabs" style="flex-wrap:wrap; margin-bottom:12px;">
+        <button type="button" class="sub-tab active" data-doc="privacy">Privacy</button>
+        <button type="button" class="sub-tab" data-doc="terms">Terms</button>
+        <button type="button" class="sub-tab" data-doc="cookies">Cookies</button>
+        <button type="button" class="sub-tab" data-doc="refund">Refund &amp; SLA</button>
+        <button type="button" class="sub-tab" data-doc="third_party">Third-Party &amp; Copyright</button>
+        <button type="button" class="sub-tab" data-doc="legal_risks">Local Laws &amp; Risks</button>
+      </div>
+      <div id="legal-doc-body" style="overflow-y:auto; flex:1; padding-right:4px;"></div>
+      <div class="target-box" style="margin-top:12px; margin-bottom:0; padding:10px 14px;">
+        <div class="flex-between">
+          <div>
+            <strong style="font-size:12.5px;">Cookie &amp; Analytics Preference</strong>
+            <div class="hint" id="legal-consent-status-text">Strictly necessary session cookie active.</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-sm" id="modal-essential-only-btn">Essential Only</button>
+            <button type="button" class="btn btn-sm btn-primary" id="modal-enable-analytics-btn">Enable Opt-In Analytics</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER FINDING TRIAGE DRAWER -->
+  <div id="vuln-drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="vuln-drawer" class="drawer hidden" role="dialog" aria-modal="true" aria-label="Vulnerability Inspector">
+    <div class="drawer-header">
+      <div>
+        <span class="sev-badge" id="drawer-sev-badge">HIGH</span>
+        <span class="pill" id="drawer-domain-pill">SAST</span>
+      </div>
+      <button type="button" class="btn btn-sm" id="close-vuln-drawer-btn">✕ Close</button>
+    </div>
+    <div id="vuln-drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- EDIT PROJECT MODAL -->
+  <div id="edit-project-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-project-modal-title">
+    <div class="modal-card">
+      <div class="flex-between" style="margin-bottom:12px;">
+        <h3 class="card-title" id="edit-project-modal-title" style="margin:0;">Edit Project</h3>
+        <button type="button" class="btn btn-sm" id="close-edit-project-btn" aria-label="Close edit project dialog">✕</button>
+      </div>
+      <form id="edit-project-form">
+        <input type="hidden" id="edit-proj-id" />
+        <div class="row-2">
+          <div class="form-group">
+            <label for="edit-proj-name">Project Name *</label>
+            <input type="text" id="edit-proj-name" required maxlength="80" />
+          </div>
+          <div class="form-group">
+            <label for="edit-proj-owner">Owner / Team</label>
+            <input type="text" id="edit-proj-owner" maxlength="80" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="edit-proj-desc">Description</label>
+          <input type="text" id="edit-proj-desc" maxlength="400" />
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label for="edit-proj-git-url">Git Repository URL</label>
+            <input type="url" id="edit-proj-git-url" />
+          </div>
+          <div class="form-group">
+            <label for="edit-proj-git-branch">Git Branch</label>
+            <input type="text" id="edit-proj-git-branch" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label for="edit-proj-docker-image">Container Image</label>
+            <input type="text" id="edit-proj-docker-image" />
+          </div>
+          <div class="form-group">
+            <label for="edit-proj-web-url">Web URL (DAST)</label>
+            <input type="url" id="edit-proj-web-url" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CHANGE PASSWORD MODAL -->
+  <div id="password-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="flex-between" style="margin-bottom:12px;">
+        <h3 class="card-title" id="password-modal-title" style="margin:0;">Change Password</h3>
+        <button type="button" class="btn btn-sm" id="close-password-modal-btn" aria-label="Close change password dialog">✕</button>
+      </div>
+      <form id="change-password-form">
+        <div class="form-group">
+          <label for="cur-password">Current Password *</label>
+          <input type="password" id="cur-password" required autocomplete="current-password" />
+        </div>
+        <div class="form-group">
+          <label for="new-password">New Password * (min 8 chars)</label>
+          <input type="password" id="new-password" required minlength="8" autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Update Password</button>
+        <div id="password-feedback"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=3.5.0"></script>
+</body>
+</html>

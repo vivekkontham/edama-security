@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinelmesh-worker
+  namespace: sentinelmesh
+  labels:
+    app: sentinelmesh-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sentinelmesh-worker
+  template:
+    metadata:
+      labels:
+        app: sentinelmesh-worker
+    spec:
+      containers:
+        - name: worker
+          image: sentinelmesh/devsecops-scanner:latest
+          imagePullPolicy: IfNotPresent
+          command: ["celery", "-A", "app.celery_app", "worker", "--loglevel=info", "--concurrency=4"]
+          envFrom:
+            - configMapRef:
+                name: sentinelmesh-config
+            - secretRef:
+                name: sentinelmesh-secrets
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+          volumeMounts:
+            - name: data-vol
+              mountPath: /app/data
+            - name: reports-vol
+              mountPath: /app/reports
+            - name: logs-vol
+              mountPath: /app/logs
+            - name: workspaces-vol
+              mountPath: /tmp/devsecops_workspaces
+            - name: docker-sock
+              mountPath: /var/run/docker.sock
+      volumes:
+        - name: data-vol
+          persistentVolumeClaim:
+            claimName: sentinelmesh-data-pvc
+        - name: reports-vol
+          persistentVolumeClaim:
+            claimName: sentinelmesh-reports-pvc
+        - name: logs-vol
+          persistentVolumeClaim:
+            claimName: sentinelmesh-logs-pvc
+        - name: workspaces-vol
+          emptyDir: {}
+        - name: docker-sock
+          hostPath:
+            path: /var/run/docker.sock
+            type: Socket

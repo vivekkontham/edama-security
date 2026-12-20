@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinelmesh-api
+  namespace: sentinelmesh
+  labels:
+    app: sentinelmesh-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sentinelmesh-api
+  template:
+    metadata:
+      labels:
+        app: sentinelmesh-api
+    spec:
+      containers:
+        - name: api
+          image: sentinelmesh/devsecops-scanner:latest
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: sentinelmesh-config
+            - secretRef:
+                name: sentinelmesh-secrets
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "2Gi"
+          volumeMounts:
+            - name: data-vol
+              mountPath: /app/data
+            - name: reports-vol
+              mountPath: /app/reports
+            - name: logs-vol
+              mountPath: /app/logs
+            - name: workspaces-vol
+              mountPath: /tmp/devsecops_workspaces
+      volumes:
+        - name: data-vol
+          persistentVolumeClaim:
+            claimName: sentinelmesh-data-pvc
+        - name: reports-vol
+          persistentVolumeClaim:
+            claimName: sentinelmesh-reports-pvc
+        - name: logs-vol
+          persistentVolumeClaim:
+            claimName: sentinelmesh-logs-pvc
+        - name: workspaces-vol
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinelmesh-api
+  namespace: sentinelmesh
+spec:
+  type: LoadBalancer
+  selector:
+    app: sentinelmesh-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sentinelmesh-ingress
+  namespace: sentinelmesh
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+spec:
+  rules:
+    - host: sentinelmesh.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: sentinelmesh-api
+                port:
+                  number: 80
