@@ -709,6 +709,7 @@ def list_vulnerabilities(
     search: str | None = None,
     limit: int = 200,
     offset: int = 0,
+    visible=None,
 ) -> dict:
     clauses = []
     params: list[Any] = []
@@ -754,6 +755,8 @@ def list_vulnerabilities(
     q = (search or "").strip().lower()
     items = []
     for r in rows:
+        if visible and not visible(r):
+            continue
         data = decrypt_json(r["encrypted_data"], {}) or {}
         item = {
             "vuln_id": r["vuln_id"],
@@ -815,6 +818,10 @@ def list_vulnerabilities(
         "items": sliced,
         "status_counts": counts,
         "severity_counts": sev_counts,
+        "open_severity_counts": {
+            level: sum(it["status"] == "OPEN" and it["severity"] == level for it in items)
+            for level in sev_counts
+        },
     }
 
 
@@ -823,10 +830,12 @@ def update_vulnerability_triage(
     status: str | None = None,
     assignee: str | None = None,
     triage_note: str | None = None,
+    *, visible=None,
 ) -> dict | None:
     with get_conn() as conn:
+        conn.execute("BEGIN IMMEDIATE")
         row = conn.execute("SELECT * FROM vulnerabilities WHERE vuln_id = ?", (vuln_id,)).fetchone()
-        if not row:
+        if not row or (visible and not visible(row)):
             return None
         data = decrypt_json(row["encrypted_data"], {}) or {}
         new_status = (status or row["status"]).upper()
@@ -842,7 +851,7 @@ def update_vulnerability_triage(
             """,
             (new_status, new_assignee, now_iso, encrypt_json(data), vuln_id),
         )
-    res = list_vulnerabilities(scan_id=row["scan_id"], limit=500)
+    res = list_vulnerabilities(scan_id=row["scan_id"], limit=2147483647, visible=visible)
     try:
         recompute_risk_assessment_for_scan(row["scan_id"])
     except Exception:

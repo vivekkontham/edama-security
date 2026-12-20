@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+*.key
+*.db*
+data/
+logs/
+reports/
+deploy/k8s/secret.yaml
+__pycache__/
+*.pyc
+*:Zone.Identifier
+.git/

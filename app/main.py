@@ -117,7 +117,8 @@ def _set_auth_cookie(response: Response, token: str) -> None:
         key=auth.COOKIE_NAME,
         value=token,
         httponly=True,
-        samesite="lax",
+        samesite="strict",
+        secure=os.getenv("EDAMA_SECURE_COOKIE", "1") != "0",
         max_age=auth.TOKEN_TTL_SECONDS,
         path="/",
     )
@@ -312,7 +313,19 @@ if os.path.isdir(STATIC_DIR):
 @app.middleware("http")
 async def _enterprise_security_and_rate_limit_middleware(request: Request, call_next):
     request_id = request.headers.get("X-Request-ID") or f"req-{uuid.uuid4().hex[:12]}"
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", request_id):
+        request_id = uuid.uuid4().hex
     request.state.request_id = request_id
+    if request.method not in {"GET", "HEAD", "OPTIONS"}:
+        origin = request.headers.get("origin")
+        expected = os.getenv("EDAMA_ORIGIN") or str(request.base_url).rstrip("/")
+        site = request.headers.get("sec-fetch-site")
+        if ((origin is not None and origin != expected)
+                or site in {"cross-site", "same-site"}
+                or (auth.COOKIE_NAME in request.cookies and not origin and site != "same-origin")):
+            log_app_event("WARNING", "api", "origin_denied", "Request rejected",
+                          details={"request_id": request_id})
+            return JSONResponse({"detail": "Request origin denied."}, status_code=403)
 
     bucket_cfg = rate_limit_bucket_for_path(request.url.path, request.method)
     rl_headers: dict[str, str] = {}
@@ -342,6 +355,8 @@ async def _enterprise_security_and_rate_limit_middleware(request: Request, call_
             )
 
     response = await call_next(request)
+    if not request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-store"
     p = request.url.path
     if p == "/" or p.startswith("/static/") or p.startswith("/reports/"):
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
@@ -1406,26 +1421,17 @@ def list_all_vulnerabilities(
     offset: int = Query(default=0, ge=0),
     user: dict = Depends(auth.require_permission("vulnerabilities:read")),
 ):
-    data = db.list_vulnerabilities(
+    return db.list_vulnerabilities(
         severity=severity,
         domain=domain,
         status=status,
         app_tag=app_tag,
         scan_id=scan_id,
         search=search,
-        limit=500,
-        offset=0,
+        limit=limit,
+        offset=offset,
+        visible=lambda row: auth.has_project_access(user, row["app_tag"], row["project_id"]),
     )
-    filtered = [
-        v for v in data["items"]
-        if auth.has_project_access(user, app_tag=v.get("app_tag"), project_id=v.get("project_id"))
-    ]
-    return {
-        "total": len(filtered),
-        "items": filtered[offset : offset + limit],
-        "status_counts": data["status_counts"],
-        "severity_counts": data["severity_counts"],
-    }
 
 
 @app.patch("/vulnerabilities/{vuln_id}")
@@ -1439,7 +1445,10 @@ def triage_vulnerability(
             status_code=400,
             detail=f"Invalid triage status. Must be one of: {', '.join(sorted(TRIAGE_STATUSES))}",
         )
+    if len(vuln_id) > 256 or len(payload.assignee or "") > 256 or len(payload.triage_note or "") > 4096:
+        raise HTTPException(status_code=422, detail="Triage field too long.")
     updated = db.update_vulnerability_triage(
+        visible=lambda row: auth.has_project_access(user, row["app_tag"], row["project_id"]),
         vuln_id=vuln_id,
         status=payload.status,
         assignee=payload.assignee,

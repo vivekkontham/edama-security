@@ -3,7 +3,6 @@
 
   const state = {
     user: null,
-    token: localStorage.getItem("sentinelmesh_token") || null,
     authStatus: null,
     projects: [],
     reportsSummary: [],
@@ -198,9 +197,6 @@
 
   async function apiFetch(url, options = {}) {
     const headers = { ...(options.headers || {}) };
-    if (state.token) {
-      headers["Authorization"] = `Bearer ${state.token}`;
-    }
     const res = await fetch(url, { ...options, headers, credentials: "same-origin" });
     if (res.status === 401 && !url.startsWith("/auth/")) {
       clearSession();
@@ -211,15 +207,12 @@
   }
 
   function saveSession(authData) {
-    state.token = authData.access_token;
+
     state.user = authData.user;
-    if (state.token) {
-      localStorage.setItem("sentinelmesh_token", state.token);
-    }
   }
 
   function clearSession() {
-    state.token = null;
+    resetPriority();
     state.user = null;
     localStorage.removeItem("sentinelmesh_token");
   }
@@ -238,7 +231,8 @@
       state.authStatus = { initialized: true, allow_self_signup: true };
     }
 
-    if (state.token) {
+    localStorage.removeItem("sentinelmesh_token");
+    {
       try {
         const meRes = await apiFetch("/auth/me");
         if (meRes.ok) {
@@ -552,8 +546,94 @@
   }
 
   // ---------- DASHBOARD & PROJECTS DATA ----------
+
+  const queue = document.getElementById("priority");
+  const bodyRows = queue.querySelector("tbody");
+  const notice = queue.querySelector("[role=status]");
+  const previous = queue.querySelector("#queue-prev");
+  const next = queue.querySelector("#queue-next");
+  const query = queue.querySelector("input");
+  const level = queue.querySelector("select");
+  const ranks = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"];
+  let records = [], page = 0, field = "severity", direction = 1, generation = 0;
+  let totalOpen = 0;
+  function resetPriority() {
+    generation++;
+    records = [];
+    page = totalOpen = 0;
+    query.value = "";
+    level.value = "ALL";
+    bodyRows.replaceChildren();
+    notice.textContent = "";
+    previous.disabled = next.disabled = true;
+  }
+  function drawPriority() {
+    const term = query.value.trim().toLowerCase();
+    const rows = records.filter(row =>
+      (level.value === "ALL" || row.severity === level.value.toUpperCase()) &&
+      [row.title, row.rule_id, row.app_tag, row.assignee].some(v => String(v || "").toLowerCase().includes(term))
+    );
+    rows.sort((a,b) => direction * (field === "severity"
+      ? ranks.indexOf(a.severity) - ranks.indexOf(b.severity)
+      : String(a[field] || "").localeCompare(String(b[field] || ""))));
+    page = Math.min(page, Math.max(0, Math.ceil(rows.length / 6) - 1));
+    const start = page * 6;
+    bodyRows.replaceChildren();
+    for (const row of rows.slice(start, start + 6)) {
+      const tr = bodyRows.insertRow();
+      const severity = tr.insertCell();
+      severity.dataset.level = row.severity;
+      severity.textContent = row.severity === "INFO" ? "Informational" : String(row.severity).toLowerCase().replace(/^./, c => c.toUpperCase());
+      tr.insertCell().textContent = row.title || row.rule_id || "Untitled";
+      tr.insertCell().textContent = row.app_tag || "—";
+      tr.insertCell().textContent = row.assignee || "Unassigned";
+    }
+    previous.disabled = !page;
+    next.disabled = start + 6 >= rows.length;
+    notice.textContent = (rows.length ? (start + 1) + "–" + Math.min(start+6, rows.length) + " of " + rows.length + " open"
+      : records.length ? "No matches. Try clearing the filters." : "No open findings.") +
+      (totalOpen > records.length ? " · Filters cover the first 500 of " + totalOpen + " by severity" : "");
+  }
+  async function loadPriority() {
+    const id = ++generation;
+    notice.textContent = "Loading findings…";
+    previous.disabled = next.disabled = true;
+    bodyRows.replaceChildren();
+    records = [];
+    try {
+      const response = await apiFetch("/vulnerabilities?status=OPEN&limit=500");
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (id !== generation) return;
+      records = data.items;
+      totalOpen = data.total;
+      drawPriority();
+    } catch {
+      if (id === generation) notice.textContent = "Findings unavailable. Refresh to retry.";
+    }
+  }
+  queue.querySelector("#queue-refresh").onclick = loadPriority;
+  previous.onclick = () => { page--; drawPriority(); };
+  next.onclick = () => { page++; drawPriority(); };
+  query.oninput = level.onchange = () => { page = 0; if (records.length) drawPriority(); };
+  queue.querySelectorAll("th button").forEach(button => {
+    button.onclick = () => {
+      direction = field === button.dataset.field ? -direction : 1;
+      field = button.dataset.field;
+      queue.querySelectorAll("th button").forEach(other => {
+        other.parentElement.removeAttribute("aria-sort");
+        other.textContent = other.textContent.replace(/ [↑↓]$/, "");
+      });
+      button.parentElement.setAttribute("aria-sort", direction === 1 ? "ascending" : "descending");
+      button.textContent += direction === 1 ? " ↑" : " ↓";
+      page = 0;
+      if (records.length) drawPriority();
+    };
+  });
+
   async function loadOverviewData() {
     if (!state.user) return;
+    loadPriority();
     try {
       const [projRes, repRes, jobsRes, vulnRes, riskRes, intelRes] = await Promise.all([
         apiFetch("/projects"),
@@ -623,7 +703,7 @@
     const activeCount = state.jobs.filter((j) => !j.report_ready && j.state !== "FAILURE").length;
     document.getElementById("kpi-active-scans").textContent = activeCount;
 
-    const sc = state.vulns.severity_counts || {};
+    const sc = state.vulns.open_severity_counts || {};
     const openCount = (state.vulns.status_counts && state.vulns.status_counts.OPEN) ?? state.vulns.total ?? 0;
     document.getElementById("kpi-open-vulns").textContent = openCount;
     document.getElementById("kpi-crit-high-foot").textContent = `${sc.CRITICAL || 0} Critical • ${sc.HIGH || 0} High`;
@@ -645,7 +725,7 @@
       ? Math.round(latestReports.reduce((acc, r) => acc + ((r.summary && r.summary.threat_score) || 0), 0) / latestReports.length)
       : 0;
     const postureColor = threatColor(avgThreat);
-    const grade = avgThreat >= 80 ? "CRITICAL" : avgThreat >= 55 ? "HIGH RISK" : avgThreat >= 30 ? "MODERATE" : avgThreat >= 10 ? "LOW RISK" : "HEALTHY";
+    const grade = !latestReports.length ? "NO DATA" : avgThreat >= 80 ? "CRITICAL" : avgThreat >= 55 ? "HIGH RISK" : avgThreat >= 30 ? "MODERATE" : avgThreat >= 10 ? "LOW RISK" : "HEALTHY";
     const gradePill = document.getElementById("posture-grade-pill");
     gradePill.textContent = grade;
     gradePill.className = `sev-badge sev-${avgThreat >= 80 ? "CRITICAL" : avgThreat >= 55 ? "HIGH" : avgThreat >= 30 ? "MEDIUM" : "PASS"}`;

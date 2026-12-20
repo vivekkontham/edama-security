@@ -222,9 +222,6 @@ def _extract_token_from_request(request: Request) -> str | None:
     cookie_tok = request.cookies.get(COOKIE_NAME)
     if cookie_tok:
         return cookie_tok.strip()
-    query_tok = request.query_params.get("token")
-    if query_tok:
-        return query_tok.strip()
     return None
 
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Edama Security — Enterprise DevSecOps &amp; CNAPP Security Console</title>
-  <link rel="stylesheet" href="/static/styles.css?v=3.4.0" />
+  <link rel="stylesheet" href="/static/styles.css?v=4" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -282,6 +282,27 @@
               <div class="kpi-foot" id="kpi-reports-foot">0 unified reports</div>
             </div>
           </div>
+
+          <section id="priority" aria-labelledby="priority-heading">
+            <header><h2 id="priority-heading">Priority findings</h2>
+              <input type="search" aria-label="Search open findings" placeholder="Find a title, project or rule" maxlength="120">
+              <select aria-label="Filter by severity"><option value="ALL">All severities</option>
+                <option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option value="INFO">Informational</option>
+              </select>
+            </header>
+            <div class="queue-scroll" tabindex="0" role="region" aria-label="Open findings">
+              <table aria-label="Open findings by priority"><thead><tr>
+                <th aria-sort="ascending"><button data-field="severity">Severity ↑</button></th>
+                <th><button data-field="title">Finding</button></th>
+                <th><button data-field="app_tag">Project</button></th>
+                <th><button data-field="assignee">Owner</button></th>
+              </tr></thead><tbody></tbody></table>
+            </div>
+            <footer><span role="status">Loading findings…</span>
+              <button id="queue-prev">Previous</button><button id="queue-next">Next</button>
+              <button id="queue-refresh">Refresh</button>
+            </footer>
+          </section>
 
           <!-- EXECUTIVE ANALYTICS ROW (POSTURE GAUGE, SEVERITY DONUT, TREND SPARKLINE) -->
           <div class="analytics-grid">
@@ -1619,6 +1640,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=3.5.0"></script>
+  <script src="/static/app.js?v=4"></script>
 </body>
 </html>
