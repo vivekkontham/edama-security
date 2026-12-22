@@ -47,6 +47,11 @@ spec:
               cpu: "1000m"
               memory: "2Gi"
           volumeMounts:
+            - name: signing
+              mountPath: /var/lib/edama-signing
+            - name: registry-signing
+              mountPath: /run/edama-registry
+              readOnly: true
             - name: data-vol
               mountPath: /app/data
             - name: reports-vol
@@ -56,6 +61,16 @@ spec:
             - name: workspaces-vol
               mountPath: /tmp/devsecops_workspaces
       volumes:
+        - name: signing
+          persistentVolumeClaim:
+            claimName: edama-signing-keys
+        - name: registry-signing
+          secret:
+            secretName: edama-signing-registry
+            optional: true
+            items:
+              - key: .dockerconfigjson
+                path: config.json
         - name: data-vol
           persistentVolumeClaim:
             claimName: sentinelmesh-data-pvc

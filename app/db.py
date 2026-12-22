@@ -373,7 +373,14 @@ SCHEMA = """
     );
     CREATE INDEX IF NOT EXISTS idx_ti_kev_zd ON threat_intel_entries(is_kev DESC, is_zero_day DESC);
     CREATE INDEX IF NOT EXISTS idx_ti_published ON threat_intel_entries(published_at DESC);
-    CREATE TABLE IF NOT EXISTS delivery_cursors (
+    CREATE TABLE IF NOT EXISTS image_receipts (
+ approval TEXT PRIMARY KEY, scan_id TEXT NOT NULL, image TEXT NOT NULL, signed_at TEXT NOT NULL,
+ signer TEXT NOT NULL, key_id TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS cloud_reviews (
+ review_id TEXT PRIMARY KEY, created_at TEXT NOT NULL, owner TEXT NOT NULL, encrypted_summary TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS delivery_cursors (
  channel TEXT PRIMARY KEY, last_id BIGINT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS workspace_identity (
@@ -1531,6 +1538,8 @@ def update_risk_review(
         rev["treatment_decision"] = treatment_decision.strip()
     if target_sla_date is not None:
         rev["target_sla_date"] = target_sla_date.strip()
+    from app.release import bind_review
+    bind_review(dossier, review_status)
     return save_risk_assessment(dossier)
 
 

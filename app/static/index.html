@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/static/styles.css?v=5" />
   <link rel="stylesheet" href="/static/preferences.css">
   <link rel="stylesheet" href="/static/workspace.css">
+  <link rel="stylesheet" href="/static/releases.css">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -760,6 +761,12 @@
 
         <!-- VIEW 3B: GLOBAL-STANDARDS RISK REGISTER & PER-PAGE DOSSIER -->
         <section id="view-risks" class="view">
+          <section class="release-bar" id="trust-actions" hidden aria-label="Release controls">
+            <div><strong>Release security</strong><div class="hint">Only an accepted image digest can be signed.</div></div>
+            <button type="button" class="btn" id="cloud-open">Cloud reports</button>
+            <button type="button" class="btn" id="keys-open">Signing keys</button>
+            <button type="button" class="btn btn-primary" id="sign-open">Image signing</button>
+          </section>
           <div class="card">
             <div class="flex-between" style="margin-bottom:14px;">
               <div>
@@ -1637,6 +1644,12 @@
   <dialog id="activity-dialog" aria-labelledby="events-heading"></dialog>
   <script src="/static/preferences.js"></script>
   <script src="/static/workspace.js"></script>
-  <script src="/static/app.js?v=6"></script>
+  <dialog id="release-dialog" aria-labelledby="release-title">
+    <header><h2 id="release-title"></h2><button type="button" class="btn" id="release-close">Close</button></header>
+    <div id="release-body"></div>
+    <p id="release-state" role="status"></p>
+  </dialog>
+  <script src="/static/releases.js"></script>
+  <script src="/static/app.js?v=7"></script>
 </body>
 </html>

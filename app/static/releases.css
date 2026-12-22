@@ -1,0 +1,37 @@
+.release-bar:not([hidden]) {
+  display:flex; align-items:center; flex-wrap:wrap; padding:16px 20px;
+  border:1px solid var(--border); border-radius:12px; background:var(--bg-card);
+  margin:0 0 18px; gap:10px;
+}
+.release-bar>div { margin-right:auto; }
+.release-bar button[hidden] { display:none; }
+#release-dialog {
+  width:min(550px,94vw); max-height:92dvh; padding:clamp(16px,4vw,28px);
+  border-radius:18px; border:1px solid var(--border); background:var(--bg-card);
+  color:var(--text); box-shadow:0 25px 80px #0004; overflow-y:auto;
+}
+#release-dialog::backdrop { background:#03151dc2; }
+#release-dialog header { display:flex; align-items:center; justify-content:space-between; position:static;
+  padding:0 0 16px; background:none; border-bottom:1px solid var(--border); margin-bottom:18px; }
+#release-dialog h2 { font-size:22px; letter-spacing:-.03em; margin:0; }
+#release-dialog h3 { font-size:17px; margin:20px 0 6px; }
+#release-dialog p { font-size:14px; color:var(--text-muted); margin:12px 0; overflow-wrap:anywhere; }
+#release-dialog code { display:block; background:var(--bg-input); padding:14px; color:var(--text);
+  overflow-wrap:anywhere; border-radius:8px; margin-bottom:16px; line-height:1.65; }
+#release-dialog label { display:block; font-size:14px; color:var(--text); margin-bottom:14px; }
+#release-dialog input { display:block; width:100%; padding:10px; background:var(--bg-input);
+  border:1px solid #71918e; border-radius:8px; margin-top:6px; color:var(--text); font-size:16px; }
+#release-dialog form button { width:100%; }
+#release-dialog .btn, .release-bar .btn { min-height:42px; }
+#release-dialog #release-state:not(:empty) { color:var(--text); border-left:3px solid var(--primary); padding:6px 12px; }
+#release-state:empty { display:none; }
+.trust-links { display:flex; gap:8px; flex-wrap:wrap; }
+.trust-label { display:inline-flex; padding:5px 10px; font-size:12px; font-weight:650; border-radius:6px;
+  background:var(--bg-elevated); color:var(--primary); }
+.trust-results { border-top:1px solid var(--border); padding:14px 0; }
+.trust-results time { display:block; font-size:12px; color:var(--text-dim); }
+@media(max-width:560px) {
+  .release-bar>div { flex-basis:100%; }
+  .release-bar .btn { flex:1 1 auto; }
+  #release-dialog header { gap:12px; }
+}

@@ -26,6 +26,7 @@ services:
       - LOGS_DIR=/app/logs
       - DATABASE_PATH=/app/data/sentinelmesh.db
     volumes:
+      - signing-keys:/var/lib/edama-signing
       - /var/run/docker.sock:/var/run/docker.sock
       - /tmp/devsecops_workspaces:/tmp/devsecops_workspaces
       - ./reports:/app/reports
@@ -60,3 +61,6 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+
+volumes:
+  signing-keys:

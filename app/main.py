@@ -15,7 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import auth, db, legal, factors, accounts, directory
+from app import auth, db, legal, factors, accounts, directory, release, cloud_reports
 from app.security_middleware import (
     LoginBruteForceGuard,
     SlidingWindowRateLimiter,
@@ -308,6 +308,8 @@ app = FastAPI(
 
 directory.install(app, _set_auth_cookie)
 app.include_router(accounts.router)
+app.include_router(release.router)
+app.include_router(cloud_reports.router)
 
 if os.path.isdir(STATIC_DIR):
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

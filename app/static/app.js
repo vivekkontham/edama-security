@@ -3686,6 +3686,7 @@
   function renderRiskDossier() {
     const d = state.activeDossier;
     if (!d) return;
+    document.dispatchEvent(new CustomEvent("edama:dossier",{detail:d.scan_id}));
     const s = d.summary || {};
     const rev = d.review || {};
 
@@ -4002,6 +4003,9 @@
       state.activeDossier = data;
       renderRiskDossier();
       loadRisksView(data.scan_id);
+      if (data.review.review_status === "ACCEPTED" && data.review.image_approval && state.user?.role === "admin") {
+        document.dispatchEvent(new CustomEvent("edama:accepted",{detail:data.scan_id}));
+      }
       showToast(`Risk sign-off saved (${data.review.review_status}).`, "success");
     } else {
       fb.textContent = data.detail || "Failed to save review.";

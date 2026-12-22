@@ -1,0 +1,10 @@
+# Optional override. Use a repository-scoped credential file outside the checkout.
+services:
+  api:
+    volumes:
+      - type: bind
+        source: ${EDAMA_REGISTRY_CONFIG_FILE:?Set the absolute path of a dedicated Docker config.json}
+        target: /run/edama-registry/config.json
+        read_only: true
+        bind:
+          create_host_path: false

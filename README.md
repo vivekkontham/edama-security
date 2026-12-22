@@ -4,6 +4,8 @@ Concurrent, containerized multi-agent security scanning platform supporting **SA
 
 ## Community edition
 
+[Image signing, Kubernetes trust and cloud report imports](IMAGE_TRUST.md)
+
 [Identity, notifications, account recovery and PostgreSQL](ENTERPRISE.md)
 
 The original project code is licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
