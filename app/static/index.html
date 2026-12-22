@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Edama Security — Enterprise DevSecOps &amp; CNAPP Security Console</title>
-  <link rel="stylesheet" href="/static/styles.css?v=4" />
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
+  <link rel="stylesheet" href="/static/preferences.css">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -17,37 +18,20 @@
       <div class="auth-brand-panel">
         <div class="brand-badge-lg">ES</div>
         <h1>Edama Security</h1>
-        <p class="auth-lead">Unified Multi-Agent Security Posture Management across Code, Dependencies, IaC, Containers &amp; Live Web Apps.</p>
-        <div class="auth-feature-list">
-          <div class="auth-feature-item">
-            <span class="feature-dot cyan"></span>
-            <div><strong>5-Domain Autonomous Scanners</strong><div class="hint">SAST (Semgrep), SCA &amp; Secrets (Trivy), IaC (Checkov), Container, DAST (ZAP)</div></div>
-          </div>
-          <div class="auth-feature-item">
-            <span class="feature-dot indigo"></span>
-            <div><strong>AES-256-GCM Encrypted Vault</strong><div class="hint">All projects, vulnerabilities, scan logs &amp; reports encrypted at rest</div></div>
-          </div>
-          <div class="auth-feature-item">
-            <span class="feature-dot emerald"></span>
-            <div><strong>Correlated Security Graph &amp; Local AI</strong><div class="hint">Attack path graph, Threat Score (0–100) &amp; Ollama compliance synthesis</div></div>
-          </div>
-          <div class="auth-feature-item">
-            <span class="feature-dot amber"></span>
-            <div><strong>Granular RBAC Governance</strong><div class="hint">Admin, Security Engineer, Developer &amp; Viewer access controls</div></div>
-          </div>
-        </div>
+        <p class="auth-lead">Your team's self-hosted security workspace.</p>
+        <div class="brand-note">Free to self-host</div>
       </div>
 
-      <div class="auth-card">
+      <div class="auth-card"><button type="button" class="preferences-open">Preferences</button>
         <!-- INITIAL ADMIN SETUP (FIRST RUN) -->
         <div id="auth-setup-panel" class="hidden">
-          <span class="tag">First-Run Platform Initialization</span>
+          <span class="tag">First-time setup</span>
           <h2 style="margin:10px 0 4px;">Create Administrator Account</h2>
-          <p class="card-desc">Initialize Edama Security RBAC and unlock the encrypted security database.</p>
+          <p class="card-desc">Create the first account to manage this workspace.</p>
           <form id="setup-admin-form">
             <div class="form-group">
               <label for="setup-fullname">Full Name *</label>
-              <input type="text" id="setup-fullname" placeholder="e.g. Vivek Kontham" required minlength="2" />
+              <input type="text" id="setup-fullname" placeholder="Your full name" required minlength="2" />
             </div>
             <div class="row-2">
               <div class="form-group">
@@ -71,7 +55,7 @@
               <input type="checkbox" id="setup-analytics-consent" />
               <span>Optional: Enable privacy-respecting internal usage analytics (no third-party trackers).</span>
             </label>
-            <button type="submit" class="btn btn-primary btn-block">Initialize Platform &amp; Sign In</button>
+            <button type="submit" class="btn btn-primary btn-block">Create account and sign in</button>
             <div id="setup-feedback" role="alert"></div>
           </form>
         </div>
@@ -84,7 +68,7 @@
           </div>
 
           <form id="login-form">
-            <h2 style="margin:8px 0 4px;">Welcome Back</h2>
+            <h2 style="margin:8px 0 4px;">Welcome back</h2>
             <p class="card-desc">Sign in to access your security posture console.</p>
             <div class="form-group">
               <label for="login-username">Username or Email *</label>
@@ -94,8 +78,12 @@
               <label for="login-password">Password *</label>
               <input type="password" id="login-password" placeholder="Enter password" required autocomplete="current-password" />
             </div>
+            <div class="form-group">
+              <label for="login-otp">Authenticator code (if enrolled)</label>
+              <input type="text" placeholder="000000" id="login-otp" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" />
+            </div>
             <button type="submit" class="btn btn-primary btn-block">Sign In</button>
-            <div id="login-feedback"></div>
+            <div id="login-feedback" role="status"></div>
           </form>
 
           <form id="register-form" class="hidden">
@@ -131,7 +119,7 @@
               <input type="checkbox" id="reg-analytics-consent" />
               <span>Optional: Enable anonymized product usage analytics.</span>
             </label>
-            <button type="submit" class="btn btn-primary btn-block">Complete Onboarding &amp; Sign In</button>
+            <button type="submit" class="btn btn-primary btn-block">Create account and sign in</button>
             <div id="register-feedback" role="alert"></div>
           </form>
         </div>
@@ -199,6 +187,13 @@
       </nav>
 
       <div class="sidebar-footer">
+        <button type="button" class="btn" id="account-events">Account activity</button>
+        <dialog id="activity-dialog" aria-labelledby="events-heading">
+          <form method="dialog"><button class="btn" style="float:right">Close</button></form>
+          <h2 id="events-heading">Account activity</h2>
+          <p role="status"></p>
+          <ol></ol>
+        </dialog>
         <div class="user-chip" id="sidebar-user-chip">
           <div class="user-avatar" id="user-avatar-initials">U</div>
           <div class="user-meta">
@@ -219,14 +214,14 @@
     <div class="workspace-main">
       <header class="topbar">
         <div class="topbar-left">
-          <button type="button" class="btn btn-sm mobile-menu-btn" id="mobile-menu-btn">☰</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="mobile-menu-btn" aria-label="Navigation">☰</button>
           <div>
             <h1 class="page-heading" id="topbar-title">Security Command Center</h1>
             <p class="page-sub" id="topbar-subtitle">Real-time multi-domain risk posture across your applications</p>
           </div>
         </div>
 
-        <div class="topbar-right">
+        <div class="topbar-right"><button type="button" class="preferences-open">Preferences</button>
           <button type="button" class="status-pill enc-pill" id="enc-pill" title="Encrypted SQLite Vault Status">
             <span class="dot"></span> AES-256-GCM
           </button>
@@ -260,7 +255,7 @@
 
         <!-- VIEW 1: COMMAND CENTER DASHBOARD -->
         <section id="view-dashboard" class="view active">
-          <div class="kpi-grid" id="overview-kpis">
+          <div class="kpi-grid" id="overview-kpis" data-panel="metrics">
             <div class="kpi-card">
               <div class="kpi-label">Protected Projects</div>
               <div class="kpi-value" id="kpi-projects">0</div>
@@ -283,7 +278,7 @@
             </div>
           </div>
 
-          <section id="priority" aria-labelledby="priority-heading">
+          <section id="priority" data-panel="queue" aria-labelledby="priority-heading">
             <header><h2 id="priority-heading">Priority findings</h2>
               <input type="search" aria-label="Search open findings" placeholder="Find a title, project or rule" maxlength="120">
               <select aria-label="Filter by severity"><option value="ALL">All severities</option>
@@ -305,7 +300,7 @@
           </section>
 
           <!-- EXECUTIVE ANALYTICS ROW (POSTURE GAUGE, SEVERITY DONUT, TREND SPARKLINE) -->
-          <div class="analytics-grid">
+          <div class="analytics-grid" data-panel="graphs">
             <div class="card chart-card">
               <div class="flex-between" style="margin-bottom:10px;">
                 <div>
@@ -526,7 +521,7 @@
             </div>
 
             <!-- PROJECT VISUAL DASHBOARD: VULNERABILITY DONUT, DOMAIN BARS & RISK POSTURE -->
-            <div class="analytics-grid" id="pd-analytics-row">
+            <div class="analytics-grid" data-panel="graphs" id="pd-analytics-row">
               <div class="card chart-card">
                 <div class="flex-between" style="margin-bottom:10px;">
                   <div>
@@ -1347,7 +1342,7 @@
               <form id="llm-config-form" class="hidden" style="margin-top:12px;">
                 <div class="row-2">
                   <div class="form-group">
-                    <label for="llm-cfg-base-url">LLM Base URL</label>
+                    <label for="llm-cfg-base-url">Local Ollama URL</label>
                     <input type="text" id="llm-cfg-base-url" placeholder="http://127.0.0.1:11434/v1" />
                   </div>
                   <div class="form-group">
@@ -1502,7 +1497,7 @@
           <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="privacy">Privacy Policy</button>
           <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="terms">Terms &amp; Conditions</button>
           <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="cookies">Cookie Policy</button>
-          <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="refund">Refund &amp; SLA Policy</button>
+          <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="refund">Community support</button>
           <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="third_party">Third-Party &amp; Copyright</button>
           <button type="button" class="footer-link-btn open-legal-doc-btn" data-doc="legal_risks">Local Laws &amp; Legal Risks</button>
           <button type="button" class="footer-link-btn" id="open-cookie-prefs-btn">Cookie Preferences</button>
@@ -1537,7 +1532,7 @@
         <button type="button" class="sub-tab active" data-doc="privacy">Privacy</button>
         <button type="button" class="sub-tab" data-doc="terms">Terms</button>
         <button type="button" class="sub-tab" data-doc="cookies">Cookies</button>
-        <button type="button" class="sub-tab" data-doc="refund">Refund &amp; SLA</button>
+        <button type="button" class="sub-tab" data-doc="refund">Community support</button>
         <button type="button" class="sub-tab" data-doc="third_party">Third-Party &amp; Copyright</button>
         <button type="button" class="sub-tab" data-doc="legal_risks">Local Laws &amp; Risks</button>
       </div>
@@ -1640,6 +1635,7 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=4"></script>
+  <script src="/static/preferences.js"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>

@@ -319,9 +319,11 @@
         body: JSON.stringify({
           username: document.getElementById("login-username").value.trim(),
           password: document.getElementById("login-password").value,
+          otp: document.getElementById("login-otp").value.trim(),
         }),
       });
       const data = await res.json();
+      document.getElementById("login-otp").value = "";
       if (!res.ok) throw new Error(data.detail || "Invalid credentials.");
       saveSession(data);
       showToast(`Signed in as ${data.user.username}`, "success");

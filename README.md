@@ -2,6 +2,13 @@
 
 Concurrent, containerized multi-agent security scanning platform supporting **SAST (Semgrep)**, **SCA & Secrets (Trivy FS)**, **IaC (Checkov)**, **Container Security (Trivy Image)**, and **DAST (OWASP ZAP)** with detailed unified compliance reporting, a web-facing console, and cron-based recurrent scans.
 
+## Community edition
+
+The original project code is licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
+No subscription or external AI account is required. Third-party components, images and models retain
+their own licenses. The broker uses Valkey with Redis-compatible client settings.
+See [account controls and recovery](COMMUNITY.md) for the scope and limits of this change.
+
 ## Features
 
 - **Main Projects & Overview Console (`http://localhost:8080/`)**:
@@ -19,7 +26,7 @@ Concurrent, containerized multi-agent security scanning platform supporting **SA
 
 ## Quick Start
 
-1. Environment file (`.env`) is pre-configured for local **Ollama** (`LLM_API_KEY=ollama`, `LLM_BASE_URL=http://127.0.0.1:11434/v1`, `LLM_MODEL=qwen3.5:4b`).
+1. The sample environment disables AI. Only local **Ollama** is supported when explicitly configured (`LLM_API_KEY=ollama`, `LLM_BASE_URL=http://127.0.0.1:11434/v1`, `LLM_MODEL=qwen3.5:4b`).
    - On Docker Desktop, `reporting_agent.py` automatically falls back from `127.0.0.1` to `host.docker.internal` so containers reach your host Ollama server cleanly.
 
 2. Pre-pull scanner images (optional, avoids cold-start delay on first scan):

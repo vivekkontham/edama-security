@@ -1,11 +1,9 @@
 services:
   redis:
-    image: redis:7-alpine
+    image: valkey/valkey:8-alpine
     container_name: devsecops-redis
-    ports:
-      - "6379:6379"
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "valkey-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 5

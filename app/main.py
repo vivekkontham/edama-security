@@ -15,7 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import auth, db, legal
+from app import auth, db, legal, factors
 from app.security_middleware import (
     LoginBruteForceGuard,
     SlidingWindowRateLimiter,
@@ -535,7 +535,9 @@ def login(payload: LoginRequest, request: Request, response: Response):
         )
 
     user = db.get_user_by_username(ident) or db.get_user_by_email(ident)
-    if not user or not auth.verify_password(payload.password, user["password_hash"]):
+    verified = user and user.get("is_active") and auth.verify_password(payload.password, user["password_hash"])
+    factor = factors.consume(user["user_id"], payload.otp) if verified else None
+    if factor is None:
         just_locked, lock_secs = login_guard.record_failure(ident, client_ip)
         log_app_event(
             "WARNING",
@@ -550,13 +552,10 @@ def login(payload: LoginRequest, request: Request, response: Response):
                 status_code=429,
                 detail=f"Too many failed login attempts. Try again in {lock_secs}s.",
             )
-        raise HTTPException(status_code=401, detail="Invalid username/email or password.")
-    if not user.get("is_active"):
-        raise HTTPException(status_code=403, detail="User account is disabled. Contact your administrator.")
-
+        raise HTTPException(status_code=401, detail="Check your sign-in details and authenticator code.")
     login_guard.record_success(ident, client_ip)
     updated = db.update_user(user["user_id"], {"last_login_at": datetime.now(timezone.utc).isoformat()}) or user
-    token = auth.create_access_token(updated)
+    token = auth.create_access_token(updated, factor_revision=factor)
     _set_auth_cookie(response, token)
     log_app_event(
         "INFO",
@@ -662,6 +661,17 @@ def get_me(user: dict = Depends(auth.get_current_user)):
 def complete_onboarding(user: dict = Depends(auth.get_current_user)):
     updated = db.update_user(user["user_id"], {"onboarding_completed": True}) or user
     return auth.public_user_view(updated)
+
+
+@app.get("/auth/me/activity")
+def account_activity(response: Response, user: dict = Depends(auth.get_current_user)):
+    response.headers["Cache-Control"] = "no-store"
+    with db.get_conn() as conn:
+        rows = conn.execute(
+            "SELECT recorded, action FROM account_audit WHERE subject=? ORDER BY id DESC LIMIT 30",
+            (user["user_id"],),
+        ).fetchall()
+    return {"enrolled": bool(factors.revision(user["user_id"])), "events": [dict(r) for r in rows]}
 
 
 @app.put("/auth/me/password")

@@ -857,9 +857,9 @@ def get_llm_config() -> dict:
     env_key = os.getenv("LLM_API_KEY", "").strip()
     api_key = str(db_override.get("api_key") if db_override.get("api_key") is not None else env_key).strip()
     base_url = str(
-        db_override.get("base_url") or os.getenv("LLM_BASE_URL", "https://api.openai.com/v1")
+        db_override.get("base_url") or os.getenv("LLM_BASE_URL", "")
     ).strip()
-    model = str(db_override.get("model") or os.getenv("LLM_MODEL", "gpt-4o-mini")).strip()
+    model = str(db_override.get("model") or os.getenv("LLM_MODEL", "")).strip()
     timeout = float(db_override.get("timeout_seconds") or os.getenv("LLM_TIMEOUT", "180"))
     max_tokens = int(db_override.get("max_tokens") or os.getenv("LLM_MAX_TOKENS", "2500"))
     temperature = float(
@@ -870,7 +870,10 @@ def get_llm_config() -> dict:
     num_ctx = int(db_override.get("num_ctx") or os.getenv("LLM_NUM_CTX", "4096"))
     is_ollama = "11434" in base_url or "ollama" in api_key.lower() or "ollama" in base_url.lower()
     return {
-        "enabled": bool(api_key),
+        "enabled": bool(api_key == "ollama" and model and base_url in {
+            "http://localhost:11434/v1", "http://127.0.0.1:11434/v1",
+            "http://host.docker.internal:11434/v1",
+        }),
         "provider": "ollama" if is_ollama else "openai-compatible",
         "base_url": base_url,
         "model": model,
@@ -926,7 +929,7 @@ def probe_llm_connection(cfg: dict | None = None, timeout: float = 2.5) -> dict:
             "resolved_base_url": None,
             "available_models": [],
             "model_installed": False,
-            "error": "LLM is disabled (no LLM_API_KEY configured).",
+            "error": "Local AI is off. Only local Ollama endpoints are supported.",
         }
 
     last_error = None
@@ -1038,8 +1041,8 @@ def _enrich_with_ai(
             api_key = str(db_override["api_key"]).strip()
     except Exception:
         pass
-    if not api_key:
-        return "AI enrichment skipped (set LLM_API_KEY in .env to enable compliance synthesis).", meta
+    if not cfg["enabled"] or api_key != "ollama":
+        return "Optional local AI is off.", meta
     if not findings:
         meta["status"] = "no_findings"
         return "No security vulnerabilities detected across executed scanners.", meta

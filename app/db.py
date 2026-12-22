@@ -177,6 +177,38 @@ def ensure_initialized() -> None:
                     last_login_at TEXT
                 );
 
+                CREATE TABLE IF NOT EXISTS factors (
+                    uid TEXT PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+                    seed TEXT NOT NULL, revision TEXT NOT NULL, counter INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS account_audit (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    recorded TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    subject TEXT NOT NULL, action TEXT NOT NULL
+                );
+                CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON account_audit
+                    BEGIN SELECT RAISE(ABORT,'append only'); END;
+                CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON account_audit
+                    BEGIN SELECT RAISE(ABORT,'append only'); END;
+                CREATE TRIGGER IF NOT EXISTS audit_create AFTER INSERT ON users BEGIN
+                    INSERT INTO account_audit(subject,action) VALUES(NEW.user_id,'created');
+                END;
+                CREATE TRIGGER IF NOT EXISTS audit_login AFTER UPDATE OF last_login_at ON users
+                WHEN NEW.last_login_at IS NOT OLD.last_login_at BEGIN
+                    INSERT INTO account_audit(subject,action) VALUES(NEW.user_id,'signed_in');
+                END;
+                CREATE TRIGGER IF NOT EXISTS audit_change AFTER UPDATE ON users
+                WHEN NEW.role != OLD.role OR NEW.is_active != OLD.is_active
+                    OR NEW.password_hash != OLD.password_hash OR NEW.assigned_projects_json != OLD.assigned_projects_json
+                    OR NEW.email != OLD.email OR NEW.username != OLD.username BEGIN
+                    INSERT INTO account_audit(subject,action) VALUES(NEW.user_id,'account_changed');
+                END;
+                CREATE TRIGGER IF NOT EXISTS audit_delete AFTER DELETE ON users BEGIN
+                    INSERT INTO account_audit(subject,action) VALUES(OLD.user_id,'deleted');
+                END;
+                CREATE TRIGGER IF NOT EXISTS audit_factor AFTER INSERT ON factors BEGIN
+                    INSERT INTO account_audit(subject,action) VALUES(NEW.uid,'mfa_enrolled');
+                END;
                 CREATE TABLE IF NOT EXISTS invites (
                     invite_id TEXT PRIMARY KEY,
                     token_hash TEXT NOT NULL UNIQUE,

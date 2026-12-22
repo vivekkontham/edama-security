@@ -12,7 +12,7 @@ from typing import Iterable
 
 from fastapi import Depends, HTTPException, Request, status
 
-from app import db
+from app import db, factors
 
 _SECRET_LOCK = Lock()
 _CACHED_SECRET: bytes | None = None
@@ -147,7 +147,7 @@ def _b64url_decode(data: str) -> bytes:
     return base64.urlsafe_b64decode((data + pad).encode("ascii"))
 
 
-def create_access_token(user: dict, ttl_seconds: int = TOKEN_TTL_SECONDS) -> str:
+def create_access_token(user: dict, ttl_seconds: int = TOKEN_TTL_SECONDS, *, factor_revision: str = "") -> str:
     now = int(time.time())
     header = {"alg": "HS256", "typ": "JWT"}
     payload = {
@@ -155,6 +155,7 @@ def create_access_token(user: dict, ttl_seconds: int = TOKEN_TTL_SECONDS) -> str
         "username": user["username"],
         "role": user["role"],
         "iat": now,
+        "factor": factor_revision,
         "exp": now + ttl_seconds,
     }
     signing_input = (
@@ -177,6 +178,8 @@ def decode_access_token(token: str) -> dict | None:
             return None
         payload = json.loads(_b64url_decode(parts[1]).decode("utf-8"))
         if int(payload.get("exp", 0)) < int(time.time()):
+            return None
+        if payload.get("factor", "") != factors.revision(payload["sub"]):
             return None
         return payload
     except Exception:

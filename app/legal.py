@@ -63,23 +63,13 @@ LEGAL_DOCUMENTS = {
     },
     "refund": {
         "id": "refund",
-        "title": "Refund, Cancellation & SLA Policy",
-        "version": POLICY_VERSION,
+        "title": "Community support",
+        "version": "2026.2",
         "updated_at": LAST_UPDATED,
-        "summary": "Clear commercial licensing, 14-day enterprise refund window, cancellation rights, and support SLA terms.",
+        "summary": "Free to self-host. No subscription or payment details required.",
         "sections": [
-            {
-                "heading": "1. Self-Hosted / Community vs. Commercial Support Tiers",
-                "body": "Self-hosted open deployments carry no subscription fee. For commercial enterprise support or managed cloud subscriptions, customers may cancel at any time prior to the next billing cycle with zero cancellation penalties.",
-            },
-            {
-                "heading": "2. 14-Day Refund Guarantee",
-                "body": "Annual or monthly commercial subscriptions are eligible for a full refund within 14 calendar days of initial purchase if the platform fails to meet documented deployment specifications and support cannot remediate within 5 business days.",
-            },
-            {
-                "heading": "3. Pro-Rata SLA Credits",
-                "body": "Managed enterprise deployments carry a 99.9% API availability commitment; verified SLA shortfalls are credited pro-rata on the following invoice.",
-            },
+            {"heading": "Operating costs", "body": "You provide storage and compute. Hosting and external services may incur costs."},
+            {"heading": "Getting help", "body": "Contact your administrator for account access. Community support has no guaranteed response time."},
         ],
     },
     "third_party": {
