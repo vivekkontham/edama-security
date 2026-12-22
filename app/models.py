@@ -129,7 +129,7 @@ class SetupAdminRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    otp: str = Field(default="", pattern=r"^(?:[0-9]{6})?$")
+    otp: str = Field(default="", pattern=r"^(?:[0-9]{6}|[a-f0-9]{24})?$")
     username: str = Field(..., min_length=1, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
 

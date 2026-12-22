@@ -147,6 +147,12 @@ def _b64url_decode(data: str) -> bytes:
     return base64.urlsafe_b64decode((data + pad).encode("ascii"))
 
 
+def session_version(uid):
+    with db.get_conn() as conn:
+        row = conn.execute("SELECT stamp FROM session_versions WHERE uid=?", (uid,)).fetchone()
+    return row[0] if row else ""
+
+
 def create_access_token(user: dict, ttl_seconds: int = TOKEN_TTL_SECONDS, *, factor_revision: str = "") -> str:
     now = int(time.time())
     header = {"alg": "HS256", "typ": "JWT"}
@@ -156,6 +162,8 @@ def create_access_token(user: dict, ttl_seconds: int = TOKEN_TTL_SECONDS, *, fac
         "role": user["role"],
         "iat": now,
         "factor": factor_revision,
+        "stamp": session_version(user["user_id"]),
+        "workspace": db.workspace(),
         "exp": now + ttl_seconds,
     }
     signing_input = (
@@ -180,6 +188,10 @@ def decode_access_token(token: str) -> dict | None:
         if int(payload.get("exp", 0)) < int(time.time()):
             return None
         if payload.get("factor", "") != factors.revision(payload["sub"]):
+            return None
+        if payload.get("workspace","local") != db.workspace():
+            return None
+        if payload.get("stamp","") != session_version(payload["sub"]):
             return None
         return payload
     except Exception:
@@ -214,7 +226,7 @@ def has_project_access(user: dict, app_tag: str | None = None, project_id: str |
         return True
     assigned = user.get("assigned_projects") or []
     if not assigned:
-        return True
+        return user.get("password_hash") != "!directory-only"
     return bool((app_tag and app_tag in assigned) or (project_id and project_id in assigned))
 
 
@@ -247,6 +259,11 @@ def get_current_user(request: Request) -> dict:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Account is disabled or no longer exists.",
         )
+    if user["password_hash"] == "!directory-only" and (
+        user["role"] != "viewer" or not user["assigned_projects"]
+        or "unassigned-"+user["user_id"] in user["assigned_projects"]
+    ):
+        raise HTTPException(status_code=403, detail="Waiting for a project assignment.")
     return user
 
 

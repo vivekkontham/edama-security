@@ -1,0 +1,41 @@
+#workspace-button { width:100%; margin-bottom:10px; min-height:40px; }
+#activity-dialog { width:min(610px,96vw); max-height:90dvh; padding:clamp(14px,3vw,30px); overflow:auto; box-shadow:0 22px 80px #0004; }
+#activity-dialog header, #activity-dialog .account-row, #activity-dialog .account-bar {
+  display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+  background:transparent; position:static; padding:0; border:0;
+}
+#activity-dialog h2 { font-size:23px; line-height:1.2; margin:0; letter-spacing:-.03em; }
+#activity-dialog .account-bar { background:var(--bg-input); padding:5px; border-radius:12px; margin:20px 0 14px; gap:4px; }
+#activity-dialog .account-bar button { flex:auto; padding:8px; border:1px solid transparent; background:none; color:var(--text-muted); }
+#activity-dialog .account-bar button[aria-pressed=true] { background:var(--bg-elevated); color:var(--primary); border-color:var(--border); }
+#activity-dialog :is(button,input),#appearance button,#federation-links a { min-height:40px; }
+#activity-dialog ol { list-style:none; padding:0; margin:12px 0; }
+#activity-dialog ol li { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:15px 0; font-size:14px; }
+#activity-dialog time { margin-left:auto; font-size:12px; color:var(--text-muted); }
+#activity-dialog small { color:var(--primary); background:var(--bg-elevated); padding:3px 9px; border-radius:14px; font-weight:650; }
+#activity-dialog .unread { font-weight:600; }
+#activity-dialog dl { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); }
+#activity-dialog :is(dt,dd) { margin:0; padding:14px 0; border-bottom:1px solid var(--border); overflow-wrap:anywhere; }
+#activity-dialog dt { color:var(--text-muted); }
+#activity-dialog dd { font-weight:650; }
+#activity-dialog :is(pre,code) { display:block; padding:16px; border-radius:10px; background:var(--bg-input); color:var(--primary); overflow-wrap:anywhere; white-space:pre-wrap; }
+#activity-dialog :is(input,label) { color:var(--text); display:block; width:100%; margin:10px 0; }
+#activity-dialog input { color:var(--text); background:var(--bg-input); border:1px solid #728d90; border-radius:7px; padding:10px; }
+#activity-dialog p,#recovery-hint { color:var(--text-muted); font-size:13px; }
+#activity-dialog .account-status:empty { display:none; }
+#appearance { max-height:94dvh; overflow:auto; }
+#appearance fieldset label { margin:5px 0; gap:6px; }
+#appearance [data-move] { min-width:36px; min-height:36px; padding:4px; font-size:17px; }
+#appearance fieldset span { flex:1; }
+#appearance fieldset { min-width:0; }
+#federation-links a { display:flex; justify-content:center; margin-top:12px; }
+#recovery-hint { display:block; margin:-5px 0 14px; }
+#login-otp { letter-spacing:.06em; }
+@media(max-width:520px){
+  #activity-dialog time { flex-basis:100%; }
+  #appearance { padding:16px; }
+  #activity-dialog .account-bar button { font-size:13px; }
+}
+
+.layout-row{display:flex;align-items:center;gap:5px}.layout-row label{flex:1;margin:0}
+body .btn-primary, .auth-card .auth-mode-tab, .preferences-open { transition-property: transform, box-shadow; }

@@ -1,5 +1,6 @@
 """Operator-assisted MFA enrollment. Run interactively with the app's data directory."""
 import getpass
+import hashlib
 import secrets
 import sys
 import time
@@ -22,6 +23,13 @@ def consume(uid, code):
         row = conn.execute("SELECT * FROM factors WHERE uid=?", (uid,)).fetchone()
         if not row:
             return ""
+        if code and len(code)==24:
+            used = conn.execute("DELETE FROM account_recovery WHERE uid=? AND digest=?",
+                                (uid,hashlib.sha256(code.encode()).hexdigest())).rowcount
+            if used:
+                conn.execute("INSERT INTO account_audit(subject,action) VALUES(?,?)",(uid,"recovery_used"))
+                return row["revision"]
+            return None
         now = int(time.time())
         step = now // 30
         if not code or not pyotp.TOTP(decrypt_str(row["seed"])).verify(code, for_time=now):

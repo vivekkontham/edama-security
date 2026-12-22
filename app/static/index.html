@@ -6,6 +6,7 @@
   <title>Edama Security — Enterprise DevSecOps &amp; CNAPP Security Console</title>
   <link rel="stylesheet" href="/static/styles.css?v=5" />
   <link rel="stylesheet" href="/static/preferences.css">
+  <link rel="stylesheet" href="/static/workspace.css">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -80,9 +81,11 @@
             </div>
             <div class="form-group">
               <label for="login-otp">Authenticator code (if enrolled)</label>
-              <input type="text" placeholder="000000" id="login-otp" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" />
+              <input type="text" placeholder="000000" id="login-otp" aria-describedby="recovery-hint" autocomplete="one-time-code" maxlength="24" pattern="[0-9]{6}|[a-f0-9]{24}" />
             </div>
+            <small id="recovery-hint">You can also use a one-time recovery code.</small>
             <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            <div id="federation-links"></div>
             <div id="login-feedback" role="status"></div>
           </form>
 
@@ -187,13 +190,9 @@
       </nav>
 
       <div class="sidebar-footer">
-        <button type="button" class="btn" id="account-events">Account activity</button>
-        <dialog id="activity-dialog" aria-labelledby="events-heading">
-          <form method="dialog"><button class="btn" style="float:right">Close</button></form>
-          <h2 id="events-heading">Account activity</h2>
-          <p role="status"></p>
-          <ol></ol>
-        </dialog>
+        <button class="btn" type="button" id="workspace-button">Account center</button>
+
+
         <div class="user-chip" id="sidebar-user-chip">
           <div class="user-avatar" id="user-avatar-initials">U</div>
           <div class="user-meta">
@@ -222,7 +221,7 @@
         </div>
 
         <div class="topbar-right"><button type="button" class="preferences-open">Preferences</button>
-          <button type="button" class="status-pill enc-pill" id="enc-pill" title="Encrypted SQLite Vault Status">
+          <button type="button" class="status-pill enc-pill" id="enc-pill" title="Database status">
             <span class="dot"></span> AES-256-GCM
           </button>
           <button type="button" class="status-pill llm-pill" id="llm-pill" title="Click to inspect or test Ollama LLM connection">
@@ -334,7 +333,7 @@
           </div>
 
           <!-- EXECUTIVE PDF REPORTS CENTER (HOME PAGE) -->
-          <div class="card">
+          <div class="card" data-panel="documents">
             <div class="flex-between" style="margin-bottom:10px;">
               <div>
                 <h2 class="card-title">Executive PDF Reports Center</h2>
@@ -361,7 +360,7 @@
           </div>
 
           <!-- RECENT JOBS & COMPLETED REPORTS -->
-          <div class="card">
+          <div class="card" data-panel="history">
             <div class="flex-between" style="margin-bottom:12px;">
               <div>
                 <h2 class="card-title">Scan Operations &amp; Unified Reports</h2>
@@ -1635,7 +1634,9 @@
     </div>
   </div>
 
+  <dialog id="activity-dialog" aria-labelledby="events-heading"></dialog>
   <script src="/static/preferences.js"></script>
-  <script src="/static/app.js?v=5"></script>
+  <script src="/static/workspace.js"></script>
+  <script src="/static/app.js?v=6"></script>
 </body>
 </html>

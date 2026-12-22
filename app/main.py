@@ -15,7 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import auth, db, legal, factors
+from app import auth, db, legal, factors, accounts, directory
 from app.security_middleware import (
     LoginBruteForceGuard,
     SlidingWindowRateLimiter,
@@ -306,6 +306,9 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+directory.install(app, _set_auth_cookie)
+app.include_router(accounts.router)
+
 if os.path.isdir(STATIC_DIR):
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
@@ -535,7 +538,7 @@ def login(payload: LoginRequest, request: Request, response: Response):
         )
 
     user = db.get_user_by_username(ident) or db.get_user_by_email(ident)
-    verified = user and user.get("is_active") and auth.verify_password(payload.password, user["password_hash"])
+    verified = user and user.get("is_active") and not directory.identity(user["user_id"]) and auth.verify_password(payload.password, user["password_hash"])
     factor = factors.consume(user["user_id"], payload.otp) if verified else None
     if factor is None:
         just_locked, lock_secs = login_guard.record_failure(ident, client_ip)
@@ -767,6 +770,9 @@ def admin_create_user(payload: UserCreateRequest, request: Request, user: dict =
         username=user["username"],
         ip_address=_client_ip(request),
     )
+    with db.get_conn() as conn:
+        conn.execute("INSERT INTO account_audit(subject,action) VALUES(?,?)",
+                     (created["user_id"],"admin_create:"+user["user_id"]))
     return auth.public_user_view(created)
 
 
@@ -778,6 +784,9 @@ def admin_update_user(user_id: str, payload: UserUpdateRequest, request: Request
     if payload.role is not None and payload.role not in auth.VALID_ROLES:
         raise HTTPException(status_code=400, detail=f"Invalid role '{payload.role}'.")
 
+    if directory.identity(user_id) and (payload.role not in (None,"viewer") or payload.assigned_projects == []):
+        raise HTTPException(400, "Directory accounts require a viewer role and explicit project scope.")
+
     # Prevent locking out the last active admin
     if target["role"] == "admin" and ((payload.role and payload.role != "admin") or payload.is_active is False):
         active_admins = [u for u in db.list_users() if u["role"] == "admin" and u["is_active"]]
@@ -785,6 +794,9 @@ def admin_update_user(user_id: str, payload: UserUpdateRequest, request: Request
             raise HTTPException(status_code=400, detail="Cannot demote or disable the last active administrator.")
 
     updated = db.update_user(user_id, payload.model_dump(exclude_none=True))
+    with db.get_conn() as conn:
+        conn.execute("INSERT INTO account_audit(subject,action) VALUES(?,?)",
+                     (user_id,"admin_update:"+user["user_id"]))
     log_app_event(
         "INFO",
         "rbac",
@@ -809,6 +821,9 @@ def admin_delete_user(user_id: str, request: Request, user: dict = Depends(auth.
         if len(active_admins) <= 1:
             raise HTTPException(status_code=400, detail="Cannot delete the last active administrator.")
     db.delete_user(user_id)
+    with db.get_conn() as conn:
+        conn.execute("INSERT INTO account_audit(subject,action) VALUES(?,?)",
+                     (user_id,"admin_delete:"+user["user_id"]))
     log_app_event(
         "WARNING",
         "rbac",
@@ -2038,6 +2053,6 @@ def analytics_summary(user: dict = Depends(auth.require_roles(["admin", "securit
 @app.get("/settings/migrations")
 def database_migrations_status(user: dict = Depends(auth.require_permission("llm:read"))):
     return {
-        "database": "encrypted-sqlite-wal",
+        "database": "postgresql" if db.using_postgres() else "encrypted-sqlite-wal",
         "migrations": db.get_migration_status(),
     }

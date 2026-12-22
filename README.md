@@ -4,6 +4,8 @@ Concurrent, containerized multi-agent security scanning platform supporting **SA
 
 ## Community edition
 
+[Identity, notifications, account recovery and PostgreSQL](ENTERPRISE.md)
+
 The original project code is licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
 No subscription or external AI account is required. Third-party components, images and models retain
 their own licenses. The broker uses Valkey with Redis-compatible client settings.

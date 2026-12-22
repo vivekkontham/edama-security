@@ -21,39 +21,41 @@
       <div class="display-actions"><button type="button" id="reset-display"></button><button class="btn btn-primary" id="save-display"></button></div>
     </form>`;
   document.body.append(dialog);
-  const activity = select("#activity-dialog");
-  const lastEvents = activity.querySelector("ol");
-  const status = activity.querySelector("p");
-  let pending;
-  activity.onclose = () => {
-    pending?.abort();
-    lastEvents.replaceChildren();
-    status.textContent = "";
-  };
-  select("#account-events").onclick = async () => {
-    const controller = new AbortController();
-    pending = controller;
-    activity.showModal();
-    status.textContent = "Loading recent activity…";
-    try {
-      const response = await fetch("/auth/me/activity", {signal:controller.signal, cache:"no-store"});
-      if (!response.ok) throw Error();
-      const data = await response.json();
-      if (controller.signal.aborted) return;
-      status.textContent = data.enrolled ? "Authenticator enabled" : "Authenticator off. Contact your administrator to enroll.";
-      const names = {signed_in:"Signed in", account_changed:"Account settings changed", created:"Account created", mfa_enrolled:"Authenticator enabled"};
-      for (const event of data.events) {
-        const li = document.createElement("li");
-        const date = new Date(event.recorded.replace(" ","T")+"Z");
-        li.textContent = (names[event.action] || "Account event") + " · " + date.toLocaleString();
-        lastEvents.append(li);
-      }
-      if (!data.events.length) lastEvents.textContent = "No recent activity.";
-    } catch {
-      if (!controller.signal.aborted) status.textContent = "Activity unavailable. Try signing in again.";
-    }
-  };
   const mode = select("#appearance-mode"), language = select("#appearance-lang");
+  const panels = [...document.querySelectorAll("#view-dashboard > [data-panel]")];
+  const container = select("#view-dashboard");
+  const anchor = document.createComment("Dashboard layout");
+  panels.at(-1).after(anchor);
+  const panelList = dialog.querySelector("fieldset");
+  const original = panels.map(p => p.dataset.panel);
+  for (const panel of panels.slice(3)) {
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type="checkbox";
+    box.value=panel.dataset.panel;
+    label.append(box, document.createElement("span"));
+    panelList.append(label);
+  }
+  for (const label of panelList.querySelectorAll("label")) {
+    const row=document.createElement("div");
+    row.className="layout-row";
+    label.before(row);
+    row.append(label);
+    for (const [dir,symbol] of [[-1,"↑"],[1,"↓"]]) {
+      const button=document.createElement("button");
+      button.type="button";
+      button.textContent=symbol;
+      button.dataset.move=dir;
+      button.onclick=()=>{
+        const adjacent=dir===1 ? row.nextElementSibling : row.previousElementSibling;
+        if (!adjacent?.matches(".layout-row")) return;
+        if(dir===1) adjacent.after(row); else adjacent.before(row);
+        display(read());
+        button.focus();
+      };
+      row.append(button);
+    }
+  }
   const boxes = [...dialog.querySelectorAll("input")];
   const media = matchMedia("(prefers-color-scheme: light)");
   const defaults = {mode:"dark", lang:"en", hidden:[]};
@@ -72,8 +74,11 @@
     ["#appearance [value=metrics] + span","Overview","Resumen"],
     ["#appearance [value=queue] + span","Priority findings","Hallazgos prioritarios"],
     ["#appearance [value=graphs] + span","Charts","Gráficos"],
+    ["#appearance [value=documents] + span","Report center","Informes"],
+    ["#appearance [value=history] + span","Recent activity","Actividad reciente"],
+    ["#recovery-hint","You can also use a one-time recovery code.","También puedes usar un código de recuperación."],
     ["#reset-display","Reset","Restablecer"],["#save-display","Save","Guardar"],
-    ["label[for=login-otp]","Authenticator code (if enrolled)","Código de autenticación (si está activado)"],
+    ["label[for=login-otp]","Authenticator or recovery code (optional)","Código de autenticación (si está activado)"],
     ["#login-form h2","Welcome back","Te damos la bienvenida"],
     ["#login-form .card-desc","Sign in with your workspace account.","Usa tu cuenta del espacio de trabajo."],
     ["#login-form label[for=login-username]","Username or email *","Usuario o correo electrónico *"],
@@ -91,6 +96,17 @@
       el.lang = settings.lang;
     }));
     dialog.lang = settings.lang;
+    for (const label of panelList.querySelectorAll(".layout-row")) {
+      const title = label.querySelector("span").textContent;
+      label.querySelectorAll("button").forEach(b=>b.setAttribute("aria-label",
+        (b.dataset.move==="1" ? (es?"Bajar ":"Move down ") : (es?"Subir ":"Move up "))+title));
+    }
+    const order=Array.isArray(settings.order)?settings.order:original;
+    for (const key of new Set([...order,...original])) {
+      const panel=panels.find(p=>p.dataset.panel===key);
+      if (panel) container.insertBefore(panel,anchor);
+    }
+    document.dispatchEvent(new CustomEvent("edama:language",{detail:settings.lang}));
     select(".close-display").setAttribute("aria-label",es ? "Cerrar" : "Close");
     select("#login-username").placeholder = es ? "Usuario o correo" : "Username or email";
     select("#login-password").placeholder = es ? "Contraseña" : "Password";
@@ -98,12 +114,16 @@
       el.classList.toggle("panel-suppressed",settings.hidden.includes(el.dataset.panel)));
   }
   function fill(settings) {
+    for (const key of new Set([...(Array.isArray(settings.order)?settings.order:original),...original])) {
+      const box=boxes.find(b=>b.value===key);
+      if (box) panelList.append(box.closest(".layout-row"));
+    }
     mode.value = settings.mode;
     language.value = settings.lang;
     boxes.forEach(el => el.checked = !settings.hidden.includes(el.value));
     display(settings);
   }
-  const read = () => ({mode:mode.value,lang:language.value,hidden:boxes.filter(el=>!el.checked).map(el=>el.value)});
+  const read = () => ({order:[...panelList.querySelectorAll("input")].map(b=>b.value),mode:mode.value,lang:language.value,hidden:boxes.filter(el=>!el.checked).map(el=>el.value)});
   fill(saved);
   document.querySelectorAll(".preferences-open").forEach(button => button.onclick = () => {
     fill(saved);

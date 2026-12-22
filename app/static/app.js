@@ -214,6 +214,7 @@
   function clearSession() {
     resetPriority();
     state.user = null;
+    document.dispatchEvent(new Event("edama:logout"));
     localStorage.removeItem("sentinelmesh_token");
   }
 
@@ -388,6 +389,7 @@
     const u = state.user;
     document.getElementById("user-display-name").textContent = u.full_name || u.username;
     document.getElementById("user-role-badge").textContent = u.role;
+    document.dispatchEvent(new CustomEvent("edama:user", {detail: {role:u.role}}));
     document.getElementById("user-avatar-initials").textContent = (u.full_name || u.username || "U")
       .slice(0, 2)
       .toUpperCase();
@@ -2235,7 +2237,7 @@
     const stepsHtml = [
       `<div class="pipeline-step"><div class="pipeline-badge">1</div><div><strong>Input Agent</strong><div class="hint">Validates targets, isolates per-scan workspace, and clones Git repo if enabled.</div></div></div>`,
       `<div class="pipeline-step"><div class="pipeline-badge">2</div><div><strong>Concurrent Scanner Agents (${scanners.length})</strong><div class="pill-list">${scanners.map((s) => `<span class="pill">${esc(s)}</span>`).join("")}</div></div></div>`,
-      `<div class="pipeline-step"><div class="pipeline-badge">3</div><div><strong>Reporting, Encryption &amp; Security Graph</strong><div class="hint">Normalizes findings, builds Security Graph, runs Ollama compliance synthesis &amp; encrypts in SQLite vault.</div></div></div>`,
+      `<div class="pipeline-step"><div class="pipeline-badge">3</div><div><strong>Reporting, Encryption &amp; Security Graph</strong><div class="hint">Normalizes findings, builds Security Graph, runs Ollama compliance synthesis &amp; encrypts in the database.</div></div></div>`,
     ];
 
     if (cronOn) {
@@ -3403,7 +3405,7 @@
           <span class="sev-badge sev-PASS">ACTIVE</span>
         </div>
         <div class="hint mono" style="margin-top:6px;">Key Source: ${esc(enc.key_source)}</div>
-        <div class="hint mono">SQLite WAL Vault: ${esc(stats.database_path)} (${kb} KB)</div>
+        <div class="hint mono">Database: ${esc(stats.database_path)} (${kb} KB)</div>
       </div>
       <div class="pill-list">
         <span class="pill">Projects: ${rec.projects ?? 0}</span>

@@ -12,6 +12,8 @@ This change set covers account controls, self-hosting defaults and presentation.
 
 ## Account controls
 
+See [enterprise administration](ENTERPRISE.md) for the current self-service enrollment flow and optional connectors. The terminal workflow below remains available.
+
 Use a private interactive terminal with the existing database and encryption key, and run `python -m app.factors` for an existing user. The user enters their password, saves the displayed setup key privately, then confirms one code. Avoid shared screens and recorded terminals. The seed is sensitive. There is no self-service reset. Confirm a recovery process before enrolling anyone. Enrollment is optional per user. It invalidates older sessions and consumes the confirmation code. Clocks must agree. Keep the existing authentication rate limits and use HTTPS.
 
 Account activity shows the user's last 30 recorded changes, including sign-ins. New SQLite triggers record account creations, selected updates, deletions and authenticator enrollments. They reject ordinary updates and deletes of history. A privileged database writer can remove triggers or replace the database. This is not immutable storage, full administrative attribution or coverage of historic changes.
@@ -32,12 +34,4 @@ Preferences are saved in this browser and shared by accounts on this browser. Li
 
 Four isolated tests in tests/test_account_controls.py cover authenticator enrollment and replay, session invalidation, input format, SQLite recovery, ordinary audit mutation and mock mail delivery. Run with `python -m unittest discover -s tests -p test_account_controls.py`. The desktop and mobile screenshots use the actual HTML, CSS and preferences script with the sign-in view visible, without a live authentication backend. Full login, live mail, authenticated screens, database upgrade, container and integration tests are outstanding.
 
-| Requested area | Remaining work |
-| --- | --- |
-| Account identity | SAML, Entra ID, Google Workspace, LDAP/AD, SCIM, self-service MFA recovery and enrollment enforcement |
-| Organization boundaries | Tenant data separation and cross-tenant authorization tests |
-| Audit | Independent immutable storage, actor attribution and retention |
-| Integrations | Jira, ServiceNow, Slack and Teams. SMTP digest is separate from a notification center |
-| Infrastructure | PostgreSQL migration, HA, managed scheduling, retention and failover testing |
-| UX | Full dashboard builder, complete localization, authenticated accessibility testing and independent certification |
-| Publication | History cleanup, license audit, dependency inventory and release approval |
+For current scope, tests and remaining work, see [ENTERPRISE.md](ENTERPRISE.md).

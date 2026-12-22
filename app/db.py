@@ -26,8 +26,18 @@ def get_db_path() -> str:
     return os.path.join(data_dir, "sentinelmesh.db")
 
 
+def using_postgres():
+    return bool(os.getenv("EDAMA_POSTGRES_DSN"))
+
+
 @contextmanager
 def get_conn():
+    if using_postgres():
+        from app.postgres import connection
+        ensure_initialized()
+        with connection() as conn:
+            yield conn
+        return
     db_path = get_db_path()
     os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
     ensure_initialized()
@@ -60,11 +70,23 @@ def transaction():
 
 
 def _column_exists(conn: sqlite3.Connection, table: str, column: str) -> bool:
+    if hasattr(conn, "raw"):
+        return bool(conn.execute("SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name=? AND column_name=?", (table,column)).fetchone())
     rows = conn.execute(f"PRAGMA table_info({table})").fetchall()
     return any(r[1] == column for r in rows)
 
 
+def workspace():
+    return os.environ.get("EDAMA_WORKSPACE", "local")
+
+
 def _apply_migrations(conn: sqlite3.Connection) -> None:
+    import re
+    if not re.fullmatch(r"[a-z0-9-]{1,48}", workspace()):
+        raise ValueError("Invalid workspace name")
+    conn.execute("INSERT INTO workspace_identity(slot,workspace) VALUES(1,?) ON CONFLICT(slot) DO NOTHING", (workspace(),))
+    if conn.execute("SELECT workspace FROM workspace_identity WHERE slot=1").fetchone()[0] != workspace():
+        raise RuntimeError("Database belongs to another workspace")
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -147,8 +169,247 @@ def _migration_003(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE users ADD COLUMN consent_accepted_at TEXT")
 
 
+SCHEMA = """
+    CREATE TABLE IF NOT EXISTS users (
+        user_id TEXT PRIMARY KEY,
+        username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        full_name TEXT NOT NULL,
+        role TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        assigned_projects_json TEXT NOT NULL DEFAULT '[]',
+        onboarding_completed INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        last_login_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS factors (
+        uid TEXT PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+        seed TEXT NOT NULL, revision TEXT NOT NULL, counter INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS account_audit (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        recorded TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        subject TEXT NOT NULL, action TEXT NOT NULL
+    );
+    CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON account_audit
+        BEGIN SELECT RAISE(ABORT,'append only'); END;
+    CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON account_audit
+        BEGIN SELECT RAISE(ABORT,'append only'); END;
+    CREATE TRIGGER IF NOT EXISTS audit_create AFTER INSERT ON users BEGIN
+        INSERT INTO account_audit(subject,action) VALUES(NEW.user_id,'created');
+    END;
+    CREATE TRIGGER IF NOT EXISTS audit_login AFTER UPDATE OF last_login_at ON users
+    WHEN NEW.last_login_at IS NOT OLD.last_login_at BEGIN
+        INSERT INTO account_audit(subject,action) VALUES(NEW.user_id,'signed_in');
+    END;
+    CREATE TRIGGER IF NOT EXISTS audit_change AFTER UPDATE ON users
+    WHEN NEW.role != OLD.role OR NEW.is_active != OLD.is_active
+        OR NEW.password_hash != OLD.password_hash OR NEW.assigned_projects_json != OLD.assigned_projects_json
+        OR NEW.full_name != OLD.full_name OR NEW.email != OLD.email OR NEW.username != OLD.username BEGIN
+        INSERT INTO account_audit(subject,action) VALUES(NEW.user_id,'account_changed');
+    END;
+    CREATE TRIGGER IF NOT EXISTS audit_delete AFTER DELETE ON users BEGIN
+        INSERT INTO account_audit(subject,action) VALUES(OLD.user_id,'deleted');
+    END;
+    CREATE TRIGGER IF NOT EXISTS audit_factor AFTER INSERT ON factors BEGIN
+        INSERT INTO account_audit(subject,action) VALUES(NEW.uid,'mfa_enrolled');
+    END;
+    CREATE TABLE IF NOT EXISTS invites (
+        invite_id TEXT PRIMARY KEY,
+        token_hash TEXT NOT NULL UNIQUE,
+        email TEXT NOT NULL,
+        role TEXT NOT NULL,
+        assigned_projects_json TEXT NOT NULL DEFAULT '[]',
+        created_by TEXT,
+        expires_at TEXT NOT NULL,
+        used_at TEXT,
+        created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS projects (
+        project_id TEXT PRIMARY KEY,
+        app_tag TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        owner TEXT,
+        created_by TEXT,
+        encrypted_payload TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS scans (
+        scan_id TEXT PRIMARY KEY,
+        task_id TEXT,
+        project_id TEXT,
+        app_tag TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'PENDING',
+        triggered_by TEXT,
+        scanners_to_run_json TEXT NOT NULL DEFAULT '[]',
+        threat_score INTEGER DEFAULT 0,
+        threat_level TEXT DEFAULT 'MINIMAL',
+        risk_score INTEGER DEFAULT 0,
+        risk_rating TEXT DEFAULT 'PASS',
+        total_findings INTEGER DEFAULT 0,
+        critical_count INTEGER DEFAULT 0,
+        high_count INTEGER DEFAULT 0,
+        medium_count INTEGER DEFAULT 0,
+        low_count INTEGER DEFAULT 0,
+        info_count INTEGER DEFAULT 0,
+        cross_domain_chains INTEGER DEFAULT 0,
+        duration_seconds REAL,
+        submitted_at TEXT NOT NULL,
+        completed_at TEXT,
+        cron_schedule TEXT,
+        encrypted_targets TEXT,
+        encrypted_report TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_scans_app_tag ON scans(app_tag);
+    CREATE INDEX IF NOT EXISTS idx_scans_project_id ON scans(project_id);
+    CREATE INDEX IF NOT EXISTS idx_scans_submitted_at ON scans(submitted_at DESC);
+
+    CREATE TABLE IF NOT EXISTS vulnerabilities (
+        vuln_id TEXT PRIMARY KEY,
+        scan_id TEXT NOT NULL,
+        project_id TEXT,
+        app_tag TEXT NOT NULL,
+        finding_id TEXT NOT NULL,
+        domain TEXT NOT NULL,
+        scanner TEXT NOT NULL,
+        rule_id TEXT NOT NULL,
+        severity TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'OPEN',
+        assignee TEXT,
+        cvss_score REAL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        encrypted_data TEXT NOT NULL,
+        FOREIGN KEY (scan_id) REFERENCES scans(scan_id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_vuln_scan_id ON vulnerabilities(scan_id);
+    CREATE INDEX IF NOT EXISTS idx_vuln_severity ON vulnerabilities(severity);
+    CREATE INDEX IF NOT EXISTS idx_vuln_domain ON vulnerabilities(domain);
+    CREATE INDEX IF NOT EXISTS idx_vuln_status ON vulnerabilities(status);
+    CREATE INDEX IF NOT EXISTS idx_vuln_app_tag ON vulnerabilities(app_tag);
+
+    CREATE TABLE IF NOT EXISTS scan_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        scan_id TEXT NOT NULL,
+        domain TEXT,
+        tool TEXT,
+        stage TEXT NOT NULL DEFAULT 'pipeline',
+        level TEXT NOT NULL DEFAULT 'INFO',
+        message TEXT NOT NULL,
+        exit_code INTEGER,
+        duration_seconds REAL,
+        created_at TEXT NOT NULL,
+        encrypted_raw_output TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_scan_logs_scan_id ON scan_logs(scan_id, id);
+
+    CREATE TABLE IF NOT EXISTS application_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        timestamp TEXT NOT NULL,
+        level TEXT NOT NULL,
+        service TEXT NOT NULL,
+        event TEXT NOT NULL,
+        user_id TEXT,
+        username TEXT,
+        ip_address TEXT,
+        message TEXT NOT NULL,
+        encrypted_details TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_app_logs_ts ON application_logs(id DESC);
+    CREATE INDEX IF NOT EXISTS idx_app_logs_level ON application_logs(level);
+
+    CREATE TABLE IF NOT EXISTS schedules (
+        job_id TEXT PRIMARY KEY,
+        project_id TEXT,
+        app_tag TEXT NOT NULL,
+        cron_schedule TEXT NOT NULL,
+        created_by TEXT,
+        encrypted_request TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS system_settings (
+        key TEXT PRIMARY KEY,
+        encrypted_value TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        updated_by TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS risk_assessments (
+        assessment_id TEXT PRIMARY KEY,
+        scan_id TEXT NOT NULL,
+        project_id TEXT,
+        app_tag TEXT NOT NULL,
+        inherent_risk_score INTEGER DEFAULT 0,
+        residual_risk_score INTEGER DEFAULT 0,
+        threat_score INTEGER DEFAULT 0,
+        risk_level TEXT NOT NULL DEFAULT 'MINIMAL',
+        pages_count INTEGER DEFAULT 0,
+        review_status TEXT NOT NULL DEFAULT 'PENDING_REVIEW',
+        reviewer TEXT,
+        reviewed_at TEXT,
+        updated_at TEXT NOT NULL,
+        encrypted_dossier TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_risk_app_tag ON risk_assessments(app_tag);
+    CREATE INDEX IF NOT EXISTS idx_risk_updated ON risk_assessments(updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS threat_intel_entries (
+        intel_id TEXT PRIMARY KEY,
+        source TEXT NOT NULL,
+        severity TEXT NOT NULL DEFAULT 'HIGH',
+        cvss_score REAL,
+        epss_score REAL,
+        is_kev INTEGER NOT NULL DEFAULT 0,
+        is_zero_day INTEGER NOT NULL DEFAULT 0,
+        published_at TEXT,
+        updated_at TEXT NOT NULL,
+        encrypted_payload TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_ti_kev_zd ON threat_intel_entries(is_kev DESC, is_zero_day DESC);
+    CREATE INDEX IF NOT EXISTS idx_ti_published ON threat_intel_entries(published_at DESC);
+    CREATE TABLE IF NOT EXISTS delivery_cursors (
+ channel TEXT PRIMARY KEY, last_id BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS workspace_identity (
+ slot INTEGER PRIMARY KEY CHECK(slot=1), workspace TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS enterprise_identities (
+ uid TEXT PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+ issuer TEXT NOT NULL, subject TEXT NOT NULL, UNIQUE(issuer,subject)
+);
+CREATE TABLE IF NOT EXISTS pending_factors (
+ uid TEXT PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+ seed TEXT NOT NULL, expires BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS account_recovery (
+ uid TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+ digest TEXT NOT NULL, PRIMARY KEY(uid,digest)
+);
+CREATE TABLE IF NOT EXISTS inbox_read (
+ uid TEXT PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+ cursor_id BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS session_versions (
+ uid TEXT PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE, stamp TEXT NOT NULL
+);
+"""
+
+
 def ensure_initialized() -> None:
     global _INITIALIZED_PATH
+    if using_postgres():
+        with _SCHEMA_LOCK:
+            if _INITIALIZED_PATH != "postgres":
+                from app.postgres import initialize
+                initialize(SCHEMA, _apply_migrations)
+                _INITIALIZED_PATH = "postgres"
+        return
     db_path = get_db_path()
     if _INITIALIZED_PATH == db_path:
         return
@@ -161,213 +422,7 @@ def ensure_initialized() -> None:
             conn.execute("PRAGMA journal_mode=WAL;")
             conn.execute("PRAGMA busy_timeout=10000;")
             conn.execute("PRAGMA foreign_keys=ON;")
-            conn.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS users (
-                    user_id TEXT PRIMARY KEY,
-                    username TEXT NOT NULL UNIQUE COLLATE NOCASE,
-                    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
-                    full_name TEXT NOT NULL,
-                    role TEXT NOT NULL,
-                    password_hash TEXT NOT NULL,
-                    is_active INTEGER NOT NULL DEFAULT 1,
-                    assigned_projects_json TEXT NOT NULL DEFAULT '[]',
-                    onboarding_completed INTEGER NOT NULL DEFAULT 0,
-                    created_at TEXT NOT NULL,
-                    last_login_at TEXT
-                );
-
-                CREATE TABLE IF NOT EXISTS factors (
-                    uid TEXT PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
-                    seed TEXT NOT NULL, revision TEXT NOT NULL, counter INTEGER NOT NULL
-                );
-                CREATE TABLE IF NOT EXISTS account_audit (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    recorded TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                    subject TEXT NOT NULL, action TEXT NOT NULL
-                );
-                CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON account_audit
-                    BEGIN SELECT RAISE(ABORT,'append only'); END;
-                CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON account_audit
-                    BEGIN SELECT RAISE(ABORT,'append only'); END;
-                CREATE TRIGGER IF NOT EXISTS audit_create AFTER INSERT ON users BEGIN
-                    INSERT INTO account_audit(subject,action) VALUES(NEW.user_id,'created');
-                END;
-                CREATE TRIGGER IF NOT EXISTS audit_login AFTER UPDATE OF last_login_at ON users
-                WHEN NEW.last_login_at IS NOT OLD.last_login_at BEGIN
-                    INSERT INTO account_audit(subject,action) VALUES(NEW.user_id,'signed_in');
-                END;
-                CREATE TRIGGER IF NOT EXISTS audit_change AFTER UPDATE ON users
-                WHEN NEW.role != OLD.role OR NEW.is_active != OLD.is_active
-                    OR NEW.password_hash != OLD.password_hash OR NEW.assigned_projects_json != OLD.assigned_projects_json
-                    OR NEW.email != OLD.email OR NEW.username != OLD.username BEGIN
-                    INSERT INTO account_audit(subject,action) VALUES(NEW.user_id,'account_changed');
-                END;
-                CREATE TRIGGER IF NOT EXISTS audit_delete AFTER DELETE ON users BEGIN
-                    INSERT INTO account_audit(subject,action) VALUES(OLD.user_id,'deleted');
-                END;
-                CREATE TRIGGER IF NOT EXISTS audit_factor AFTER INSERT ON factors BEGIN
-                    INSERT INTO account_audit(subject,action) VALUES(NEW.uid,'mfa_enrolled');
-                END;
-                CREATE TABLE IF NOT EXISTS invites (
-                    invite_id TEXT PRIMARY KEY,
-                    token_hash TEXT NOT NULL UNIQUE,
-                    email TEXT NOT NULL,
-                    role TEXT NOT NULL,
-                    assigned_projects_json TEXT NOT NULL DEFAULT '[]',
-                    created_by TEXT,
-                    expires_at TEXT NOT NULL,
-                    used_at TEXT,
-                    created_at TEXT NOT NULL
-                );
-
-                CREATE TABLE IF NOT EXISTS projects (
-                    project_id TEXT PRIMARY KEY,
-                    app_tag TEXT NOT NULL UNIQUE,
-                    name TEXT NOT NULL,
-                    owner TEXT,
-                    created_by TEXT,
-                    encrypted_payload TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                );
-
-                CREATE TABLE IF NOT EXISTS scans (
-                    scan_id TEXT PRIMARY KEY,
-                    task_id TEXT,
-                    project_id TEXT,
-                    app_tag TEXT NOT NULL,
-                    status TEXT NOT NULL DEFAULT 'PENDING',
-                    triggered_by TEXT,
-                    scanners_to_run_json TEXT NOT NULL DEFAULT '[]',
-                    threat_score INTEGER DEFAULT 0,
-                    threat_level TEXT DEFAULT 'MINIMAL',
-                    risk_score INTEGER DEFAULT 0,
-                    risk_rating TEXT DEFAULT 'PASS',
-                    total_findings INTEGER DEFAULT 0,
-                    critical_count INTEGER DEFAULT 0,
-                    high_count INTEGER DEFAULT 0,
-                    medium_count INTEGER DEFAULT 0,
-                    low_count INTEGER DEFAULT 0,
-                    info_count INTEGER DEFAULT 0,
-                    cross_domain_chains INTEGER DEFAULT 0,
-                    duration_seconds REAL,
-                    submitted_at TEXT NOT NULL,
-                    completed_at TEXT,
-                    cron_schedule TEXT,
-                    encrypted_targets TEXT,
-                    encrypted_report TEXT
-                );
-                CREATE INDEX IF NOT EXISTS idx_scans_app_tag ON scans(app_tag);
-                CREATE INDEX IF NOT EXISTS idx_scans_project_id ON scans(project_id);
-                CREATE INDEX IF NOT EXISTS idx_scans_submitted_at ON scans(submitted_at DESC);
-
-                CREATE TABLE IF NOT EXISTS vulnerabilities (
-                    vuln_id TEXT PRIMARY KEY,
-                    scan_id TEXT NOT NULL,
-                    project_id TEXT,
-                    app_tag TEXT NOT NULL,
-                    finding_id TEXT NOT NULL,
-                    domain TEXT NOT NULL,
-                    scanner TEXT NOT NULL,
-                    rule_id TEXT NOT NULL,
-                    severity TEXT NOT NULL,
-                    status TEXT NOT NULL DEFAULT 'OPEN',
-                    assignee TEXT,
-                    cvss_score REAL,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL,
-                    encrypted_data TEXT NOT NULL,
-                    FOREIGN KEY (scan_id) REFERENCES scans(scan_id) ON DELETE CASCADE
-                );
-                CREATE INDEX IF NOT EXISTS idx_vuln_scan_id ON vulnerabilities(scan_id);
-                CREATE INDEX IF NOT EXISTS idx_vuln_severity ON vulnerabilities(severity);
-                CREATE INDEX IF NOT EXISTS idx_vuln_domain ON vulnerabilities(domain);
-                CREATE INDEX IF NOT EXISTS idx_vuln_status ON vulnerabilities(status);
-                CREATE INDEX IF NOT EXISTS idx_vuln_app_tag ON vulnerabilities(app_tag);
-
-                CREATE TABLE IF NOT EXISTS scan_logs (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    scan_id TEXT NOT NULL,
-                    domain TEXT,
-                    tool TEXT,
-                    stage TEXT NOT NULL DEFAULT 'pipeline',
-                    level TEXT NOT NULL DEFAULT 'INFO',
-                    message TEXT NOT NULL,
-                    exit_code INTEGER,
-                    duration_seconds REAL,
-                    created_at TEXT NOT NULL,
-                    encrypted_raw_output TEXT
-                );
-                CREATE INDEX IF NOT EXISTS idx_scan_logs_scan_id ON scan_logs(scan_id, id);
-
-                CREATE TABLE IF NOT EXISTS application_logs (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    timestamp TEXT NOT NULL,
-                    level TEXT NOT NULL,
-                    service TEXT NOT NULL,
-                    event TEXT NOT NULL,
-                    user_id TEXT,
-                    username TEXT,
-                    ip_address TEXT,
-                    message TEXT NOT NULL,
-                    encrypted_details TEXT
-                );
-                CREATE INDEX IF NOT EXISTS idx_app_logs_ts ON application_logs(id DESC);
-                CREATE INDEX IF NOT EXISTS idx_app_logs_level ON application_logs(level);
-
-                CREATE TABLE IF NOT EXISTS schedules (
-                    job_id TEXT PRIMARY KEY,
-                    project_id TEXT,
-                    app_tag TEXT NOT NULL,
-                    cron_schedule TEXT NOT NULL,
-                    created_by TEXT,
-                    encrypted_request TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                );
-
-                CREATE TABLE IF NOT EXISTS system_settings (
-                    key TEXT PRIMARY KEY,
-                    encrypted_value TEXT NOT NULL,
-                    updated_at TEXT NOT NULL,
-                    updated_by TEXT
-                );
-
-                CREATE TABLE IF NOT EXISTS risk_assessments (
-                    assessment_id TEXT PRIMARY KEY,
-                    scan_id TEXT NOT NULL,
-                    project_id TEXT,
-                    app_tag TEXT NOT NULL,
-                    inherent_risk_score INTEGER DEFAULT 0,
-                    residual_risk_score INTEGER DEFAULT 0,
-                    threat_score INTEGER DEFAULT 0,
-                    risk_level TEXT NOT NULL DEFAULT 'MINIMAL',
-                    pages_count INTEGER DEFAULT 0,
-                    review_status TEXT NOT NULL DEFAULT 'PENDING_REVIEW',
-                    reviewer TEXT,
-                    reviewed_at TEXT,
-                    updated_at TEXT NOT NULL,
-                    encrypted_dossier TEXT NOT NULL
-                );
-                CREATE INDEX IF NOT EXISTS idx_risk_app_tag ON risk_assessments(app_tag);
-                CREATE INDEX IF NOT EXISTS idx_risk_updated ON risk_assessments(updated_at DESC);
-
-                CREATE TABLE IF NOT EXISTS threat_intel_entries (
-                    intel_id TEXT PRIMARY KEY,
-                    source TEXT NOT NULL,
-                    severity TEXT NOT NULL DEFAULT 'HIGH',
-                    cvss_score REAL,
-                    epss_score REAL,
-                    is_kev INTEGER NOT NULL DEFAULT 0,
-                    is_zero_day INTEGER NOT NULL DEFAULT 0,
-                    published_at TEXT,
-                    updated_at TEXT NOT NULL,
-                    encrypted_payload TEXT NOT NULL
-                );
-                CREATE INDEX IF NOT EXISTS idx_ti_kev_zd ON threat_intel_entries(is_kev DESC, is_zero_day DESC);
-                CREATE INDEX IF NOT EXISTS idx_ti_published ON threat_intel_entries(published_at DESC);
-                """
-            )
+            conn.executescript(SCHEMA)
             _apply_migrations(conn)
             conn.commit()
             _INITIALIZED_PATH = db_path
@@ -1237,7 +1292,7 @@ def list_scan_log_summaries(limit: int = 100) -> list[dict]:
                    MAX(sl.created_at) AS last_log_at
             FROM scan_logs sl
             LEFT JOIN scans s ON s.scan_id = sl.scan_id
-            GROUP BY sl.scan_id
+            GROUP BY sl.scan_id, s.app_tag, s.status
             ORDER BY last_log_at DESC
             LIMIT ?
             """,
@@ -1325,6 +1380,9 @@ def get_db_stats() -> dict:
     db_path = get_db_path()
     size_bytes = os.path.getsize(db_path) if os.path.exists(db_path) else 0
     with get_conn() as conn:
+        if using_postgres():
+            db_path = "PostgreSQL"
+            size_bytes = conn.execute("SELECT pg_database_size(current_database())").fetchone()[0]
         counts = {}
         for tbl in (
             "projects",
